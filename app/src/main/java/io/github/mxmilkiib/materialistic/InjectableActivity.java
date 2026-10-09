@@ -42,7 +42,7 @@ public abstract class InjectableActivity extends ThemedActivity implements Injec
 
     @Override
     public void onBackPressed() {
-        // TODO http://b.android.com/176265
+        // Catch IllegalStateException when the back press races state save
         try {
             super.onBackPressed();
         } catch (IllegalStateException e) {

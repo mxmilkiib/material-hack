@@ -44,7 +44,8 @@ public abstract class BaseFragment extends Fragment {
 
     @Override
     public final void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        if (isAttached()) { // TODO http://b.android.com/80783
+        // The framework may call menu creation before attach
+        if (isAttached()) {
             createOptionsMenu(menu, inflater);
             mMenuTintDelegate.onOptionsMenuCreated(menu);
         }
@@ -52,7 +53,7 @@ public abstract class BaseFragment extends Fragment {
 
     @Override
     public final void onPrepareOptionsMenu(Menu menu) {
-        if (isAttached()) { // TODO http://b.android.com/80783
+        if (isAttached()) {
             prepareOptionsMenu(menu);
         }
     }

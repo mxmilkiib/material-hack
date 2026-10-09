@@ -90,6 +90,7 @@ public class SyncDelegate {
     private final Context mContext;
     private ProgressListener mListener;
     private Job mJob;
+    private boolean mFinished;
     @VisibleForTesting CacheableWebView mWebView;
 
     @Inject
@@ -293,8 +294,13 @@ public class SyncDelegate {
     }
 
     private void updateProgress() {
-        if (mSyncProgress.getProgress() >= mSyncProgress.getMax()) { // TODO may never done
-            finish(); // TODO finish once only
+        if (mFinished) {
+            return;
+        }
+        // TODO progress may never reach max, leaving the job stuck
+        if (mSyncProgress.getProgress() >= mSyncProgress.getMax()) {
+            mFinished = true;
+            finish();
         } else if (mJob.notificationEnabled) {
             showProgress();
         }
