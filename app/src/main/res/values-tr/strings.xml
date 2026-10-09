@@ -66,7 +66,6 @@
     <string name="search">Ara</string>
     <string name="hint_search_saved_stories">Kaydedilen hikayeleri ara</string>
     <string name="no_stories_search">Aradığınız bulunamadı</string>
-    <string name="display">Görünüm</string>
     <string name="pref_external_title">Dış tarayıcı kullan</string>
     <string name="pref_external_summary">Makaleleri dış tarayıcıda oku</string>
     <string name="pref_color_code_title">Renk kodu</string>
@@ -90,8 +89,6 @@
     <string name="pref_search_sort_title">Sırala</string>
     <string name="pref_search_sort_value_recent">en son</string>
     <string name="pref_search_sort_value_default">varsayılan</string>
-    <string name="pref_text_size_title">Metin boyutu</string>
-    <string name="pref_font_title">Font</string>
     <string name="pref_comment_display_title">Konu</string>
     <string name="pref_max_lines_title">Uzun yorum</string>
     <string name="pref_multi_window_title">Çoklu pencere modu</string>
@@ -117,7 +114,6 @@
     <string name="pref_volume_summary">Ses tuşlarıyla yukarı/aşağı kaydır</string>
     <string name="pref_ad_block_title">Reklamları engelle</string>
     <string name="pref_ad_block_summary">Dahili tarayıcı için basit reklam engelleyiciyi etkinleştir</string>
-    <string name="pref_line_height_title">Satır yüksekliği</string>
     <string name="pref_list_item_view_title">Kart olarak göster</string>
     <string name="pref_list_compact_title">Kompakt liste aralığı</string>
     <string name="pref_list_compact_summary">Daha geniş başlıklar için daha dar satırlar ve daha dar puan sütunu</string>
@@ -315,7 +311,6 @@
     <string name="offline">Çevrimdışı</string>
     <string name="offline_notice">Şu anda çevrimdışısınız</string>
     <string name="download_in_progress">İndirme devam ediyor</string>
-    <string name="love_it">Bunu seviyorum!</string>
     <string name="display_options">Görünüm seçenekleri</string>
     <string name="pull_up_hint">Daha fazlası için yukarı çek</string>
     <string name="find_in_page">Sayfada ara</string>
@@ -340,8 +335,6 @@
     <string name="save_draft">Taslağı kaydet</string>
     <string name="discard_draft">Taslağı iptal et</string>
     <string name="clear_drafts">Tüm taslakları temizle</string>
-    <string name="more_sections">Daha fazla bölüm</string>
-    <string name="list">Liste</string>
     <string name="delete">Sil</string>
     <string name="full_text">Tam metin</string>
     <string name="empty_text">[Bu hikayenin içeriği yok]</string>

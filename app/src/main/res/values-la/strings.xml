@@ -66,7 +66,6 @@
     <string name="search">Quaerere</string>
     <string name="hint_search_saved_stories">Quaerere fabulas servatas</string>
     <string name="no_stories_search">Non potest invenire quod quaeris</string>
-    <string name="display">Display</string>
     <string name="pref_external_title">Utere navigatro externo</string>
     <string name="pref_external_summary">Legere articulos in navigatro externo</string>
     <string name="pref_color_code_title">Codex coloris</string>
@@ -90,8 +89,6 @@
     <string name="pref_search_sort_title">Ordinare per</string>
     <string name="pref_search_sort_value_recent">recentem</string>
     <string name="pref_search_sort_value_default">default</string>
-    <string name="pref_text_size_title">Magnitudo textus</string>
-    <string name="pref_font_title">Font</string>
     <string name="pref_comment_display_title">Filum</string>
     <string name="pref_max_lines_title">Commentarius longus</string>
     <string name="pref_multi_window_title">Modus multifenestrae</string>
@@ -117,7 +114,6 @@
     <string name="pref_volume_summary">Scrolare sursum/deorsum cum clavibus voluminis</string>
     <string name="pref_ad_block_title">Bloccare nuntios</string>
     <string name="pref_ad_block_summary">Permittere simplicem bloccatorem nuntiorum pro navigatro interno</string>
-    <string name="pref_line_height_title">Spatium linearum</string>
     <string name="pref_list_item_view_title">Monstrare ut chartas</string>
     <string name="pref_list_compact_title">Spatium compactum listae</string>
     <string name="pref_list_compact_summary">Lineae arctiores et columna punctorum angustior pro titulis latioribus</string>
@@ -315,7 +311,6 @@
     <string name="offline">Offline</string>
     <string name="offline_notice">Nunc es offline</string>
     <string name="download_in_progress">Download in progressu</string>
-    <string name="love_it">Amo hoc!</string>
     <string name="display_options">Optiones display</string>
     <string name="pull_up_hint">Trah sursum pro plus</string>
     <string name="find_in_page">Invenire in pagina</string>
@@ -340,8 +335,6 @@
     <string name="save_draft">Servare chartam</string>
     <string name="discard_draft">Discartare chartam</string>
     <string name="clear_drafts">Delere omnes chartas</string>
-    <string name="more_sections">Plus sectiones</string>
-    <string name="list">List</string>
     <string name="delete">Delere</string>
     <string name="full_text">Textus plenus</string>
     <string name="empty_text">[Haec fabula nullum contentum habet]</string>

@@ -66,7 +66,6 @@
     <string name="search">Sök</string>
     <string name="hint_search_saved_stories">Sök sparade historier</string>
     <string name="no_stories_search">Kunde inte hitta det du letar efter</string>
-    <string name="display">Visning</string>
     <string name="pref_external_title">Använd extern webbläsare</string>
     <string name="pref_external_summary">Läs artiklar i extern webbläsare</string>
     <string name="pref_color_code_title">Färgkod</string>
@@ -90,8 +89,6 @@
     <string name="pref_search_sort_title">Sortera efter</string>
     <string name="pref_search_sort_value_recent">senaste</string>
     <string name="pref_search_sort_value_default">standard</string>
-    <string name="pref_text_size_title">Textstorlek</string>
-    <string name="pref_font_title">Teckensnitt</string>
     <string name="pref_comment_display_title">Tråd</string>
     <string name="pref_max_lines_title">Lång kommentar</string>
     <string name="pref_multi_window_title">Fönsterläge</string>
@@ -117,7 +114,6 @@
     <string name="pref_volume_summary">Scrolla upp/ner med volymknappar</string>
     <string name="pref_ad_block_title">Blockera annonser</string>
     <string name="pref_ad_block_summary">Aktivera enkel annonsblockerare för intern webbläsare</string>
-    <string name="pref_line_height_title">Radavstånd</string>
     <string name="pref_list_item_view_title">Visa som kort</string>
     <string name="pref_list_compact_title">Kompakt listavstånd</string>
     <string name="pref_list_compact_summary">Tätare rader och smalare poängkolumn för bredare titlar</string>
@@ -315,7 +311,6 @@
     <string name="offline">Offline</string>
     <string name="offline_notice">Du är för närvarande offline</string>
     <string name="download_in_progress">Nedladdning pågår</string>
-    <string name="love_it">Jag älskar det!</string>
     <string name="display_options">Visningsalternativ</string>
     <string name="pull_up_hint">Dra upp för mer</string>
     <string name="find_in_page">Sök på sidan</string>
@@ -340,8 +335,6 @@
     <string name="save_draft">Spara utkast</string>
     <string name="discard_draft">Ta bort utkast</string>
     <string name="clear_drafts">Rensa alla utkast</string>
-    <string name="more_sections">Fler sektioner</string>
-    <string name="list">Lista</string>
     <string name="delete">Ta bort</string>
     <string name="full_text">Full text</string>
     <string name="empty_text">[Denna historia har inget innehåll]</string>

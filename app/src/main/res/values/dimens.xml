@@ -31,11 +31,7 @@
     <dimen name="padding_compact">2dp</dimen>
     <dimen name="comment_icon_compact">16dp</dimen>
     <dimen name="comment_icon_size">18dp</dimen>
-    <dimen name="text_size_compact_title">15sp</dimen>
-    <dimen name="text_size_compact_subtitle">12sp</dimen>
-    <dimen name="text_size_compact_rank">13sp</dimen>
-    <dimen name="text_size_compact_score">11sp</dimen>
-    <dimen name="level_indicator_width">24dp</dimen>
+
     <dimen name="fab_margin">16dp</dimen>
     <dimen name="divider">1dp</dimen>
     <dimen name="list_item_divider">1dp</dimen>

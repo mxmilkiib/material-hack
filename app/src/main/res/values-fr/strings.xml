@@ -66,7 +66,6 @@
     <string name="search">Rechercher</string>
     <string name="hint_search_saved_stories">Rechercher des histoires enregistrées</string>
     <string name="no_stories_search">Impossible de trouver ce que vous cherchez</string>
-    <string name="display">Affichage</string>
     <string name="pref_external_title">Utiliser un navigateur externe</string>
     <string name="pref_external_summary">Lire les articles dans un navigateur externe</string>
     <string name="pref_color_code_title">Code couleur</string>
@@ -90,8 +89,6 @@
     <string name="pref_search_sort_title">Trier par</string>
     <string name="pref_search_sort_value_recent">récent</string>
     <string name="pref_search_sort_value_default">par défaut</string>
-    <string name="pref_text_size_title">Taille du texte</string>
-    <string name="pref_font_title">Police</string>
     <string name="pref_comment_display_title">Fil de discussion</string>
     <string name="pref_max_lines_title">Commentaire long</string>
     <string name="pref_multi_window_title">Mode multi-fenêtre</string>
@@ -117,7 +114,6 @@
     <string name="pref_volume_summary">Faire défiler vers le haut/bas avec les touches de volume</string>
     <string name="pref_ad_block_title">Bloquer les publicités</string>
     <string name="pref_ad_block_summary">Activer un bloqueur de publicités simple pour le navigateur interne</string>
-    <string name="pref_line_height_title">Espacement des lignes</string>
     <string name="pref_list_item_view_title">Afficher sous forme de cartes</string>
     <string name="pref_list_compact_title">Espacement de liste compact</string>
     <string name="pref_list_compact_summary">Lignes plus serrées et colonne de score plus étroite pour des titres plus larges</string>
@@ -315,7 +311,6 @@
     <string name="offline">Hors ligne</string>
     <string name="offline_notice">Vous êtes actuellement hors ligne</string>
     <string name="download_in_progress">Téléchargement en cours</string>
-    <string name="love_it">J\'adore !</string>
     <string name="display_options">Options d\'affichage</string>
     <string name="pull_up_hint">Tirez vers le haut pour plus</string>
     <string name="find_in_page">Rechercher dans la page</string>
@@ -340,8 +335,6 @@
     <string name="save_draft">Enregistrer le brouillon</string>
     <string name="discard_draft">Supprimer le brouillon</string>
     <string name="clear_drafts">Effacer tous les brouillons</string>
-    <string name="more_sections">Plus de sections</string>
-    <string name="list">Liste</string>
     <string name="delete">Supprimer</string>
     <string name="full_text">Texte complet</string>
     <string name="empty_text">[Cette histoire n\'a pas de contenu]</string>

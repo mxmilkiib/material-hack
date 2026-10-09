@@ -66,7 +66,6 @@
     <string name="search">Поиск</string>
     <string name="hint_search_saved_stories">Поиск сохранённых историй</string>
     <string name="no_stories_search">Не удалось найти то, что вы ищете</string>
-    <string name="display">Отображение</string>
     <string name="pref_external_title">Использовать внешний браузер</string>
     <string name="pref_external_summary">Читать статьи во внешнем браузере</string>
     <string name="pref_color_code_title">Цветовой код</string>
@@ -90,8 +89,6 @@
     <string name="pref_search_sort_title">Сортировать по</string>
     <string name="pref_search_sort_value_recent">последние</string>
     <string name="pref_search_sort_value_default">по умолчанию</string>
-    <string name="pref_text_size_title">Размер текста</string>
-    <string name="pref_font_title">Шрифт</string>
     <string name="pref_comment_display_title">Тема</string>
     <string name="pref_max_lines_title">Длинный комментарий</string>
     <string name="pref_multi_window_title">Режим многооконности</string>
@@ -117,7 +114,6 @@
     <string name="pref_volume_summary">Прокручивать вверх/вниз клавишами громкости</string>
     <string name="pref_ad_block_title">Блокировать рекламу</string>
     <string name="pref_ad_block_summary">Включить простой блокировщик рекламы для внутреннего браузера</string>
-    <string name="pref_line_height_title">Межстрочный интервал</string>
     <string name="pref_list_item_view_title">Показывать как карточки</string>
     <string name="pref_list_compact_title">Компактный интервал списка</string>
     <string name="pref_list_compact_summary">Более узкие строки и более узкая колонка очков для более широких заголовков</string>
@@ -315,7 +311,6 @@
     <string name="offline">Офлайн</string>
     <string name="offline_notice">Вы сейчас офлайн</string>
     <string name="download_in_progress">Загрузка в процессе</string>
-    <string name="love_it">Мне нравится!</string>
     <string name="display_options">Настройки отображения</string>
     <string name="pull_up_hint">Потяните вверх для большего</string>
     <string name="find_in_page">Найти на странице</string>
@@ -340,8 +335,6 @@
     <string name="save_draft">Сохранить черновик</string>
     <string name="discard_draft">Отменить черновик</string>
     <string name="clear_drafts">Очистить все черновики</string>
-    <string name="more_sections">Ещё разделы</string>
-    <string name="list">Список</string>
     <string name="delete">Удалить</string>
     <string name="full_text">Полный текст</string>
     <string name="empty_text">[Эта история не имеет контента]</string>

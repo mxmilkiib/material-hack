@@ -66,7 +66,6 @@
     <string name="search">Search</string>
     <string name="hint_search_saved_stories">Search saved stories</string>
     <string name="no_stories_search">Couldnae find whit ye\'re lookin fur</string>
-    <string name="display">Display</string>
     <string name="pref_external_title">Use fremmit browser</string>
     <string name="pref_external_summary">Read airticles in fremmit browser</string>
     <string name="pref_color_code_title">Colour code</string>
@@ -90,8 +89,6 @@
     <string name="pref_search_sort_title">Sort bi</string>
     <string name="pref_search_sort_value_recent">recent</string>
     <string name="pref_search_sort_value_default">default</string>
-    <string name="pref_text_size_title">Text size</string>
-    <string name="pref_font_title">Font</string>
     <string name="pref_comment_display_title">Thread</string>
     <string name="pref_max_lines_title">Lang comment</string>
     <string name="pref_multi_window_title">Multi-winda mode</string>
@@ -117,7 +114,6 @@
     <string name="pref_volume_summary">Scroll up/doon wi volume keys</string>
     <string name="pref_ad_block_title">Block ads</string>
     <string name="pref_ad_block_summary">Enable simple ad blocker fur internal browser</string>
-    <string name="pref_line_height_title">Line spacin</string>
     <string name="pref_list_item_view_title">Show as cairds</string>
     <string name="pref_list_compact_title">Compact list spacin</string>
     <string name="pref_list_compact_summary">Tichter rows an a narrer score column fur wider titles</string>
@@ -315,7 +311,6 @@
     <string name="offline">Affline</string>
     <string name="offline_notice">Yer currently affline</string>
     <string name="download_in_progress">Doonload in progress</string>
-    <string name="love_it">I love it!</string>
     <string name="display_options">Display options</string>
     <string name="pull_up_hint">Pull up fur mair</string>
     <string name="find_in_page">Find in page</string>
@@ -340,8 +335,6 @@
     <string name="save_draft">Save draft</string>
     <string name="discard_draft">Discard draft</string>
     <string name="clear_drafts">Clear aw drafts</string>
-    <string name="more_sections">Mair sections</string>
-    <string name="list">List</string>
     <string name="delete">Delete</string>
     <string name="full_text">Full text</string>
     <string name="empty_text">[This story has nae content]</string>

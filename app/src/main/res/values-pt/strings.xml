@@ -66,7 +66,6 @@
     <string name="search">Pesquisar</string>
     <string name="hint_search_saved_stories">Pesquisar histórias salvas</string>
     <string name="no_stories_search">Não foi possível encontrar o que procura</string>
-    <string name="display">Exibição</string>
     <string name="pref_external_title">Usar navegador externo</string>
     <string name="pref_external_summary">Ler artigos em navegador externo</string>
     <string name="pref_color_code_title">Código de cor</string>
@@ -90,8 +89,6 @@
     <string name="pref_search_sort_title">Ordenar por</string>
     <string name="pref_search_sort_value_recent">recente</string>
     <string name="pref_search_sort_value_default">padrão</string>
-    <string name="pref_text_size_title">Tamanho do texto</string>
-    <string name="pref_font_title">Fonte</string>
     <string name="pref_comment_display_title">Tópico</string>
     <string name="pref_max_lines_title">Comentário longo</string>
     <string name="pref_multi_window_title">Modo multi-janela</string>
@@ -117,7 +114,6 @@
     <string name="pref_volume_summary">Rolar para cima/baixo com teclas de volume</string>
     <string name="pref_ad_block_title">Bloquear anúncios</string>
     <string name="pref_ad_block_summary">Ativar bloqueador simples de anúncios para navegador interno</string>
-    <string name="pref_line_height_title">Espaçamento de linha</string>
     <string name="pref_list_item_view_title">Mostrar como cartões</string>
     <string name="pref_list_compact_title">Espaçamento de lista compacto</string>
     <string name="pref_list_compact_summary">Linhas mais apertadas e coluna de pontuação mais estrecha para títulos mais largos</string>
@@ -315,7 +311,6 @@
     <string name="offline">Offline</string>
     <string name="offline_notice">Você está atualmente offline</string>
     <string name="download_in_progress">Download em progresso</string>
-    <string name="love_it">Eu amo!</string>
     <string name="display_options">Opções de exibição</string>
     <string name="pull_up_hint">Puxe para cima para mais</string>
     <string name="find_in_page">Buscar na página</string>
@@ -340,8 +335,6 @@
     <string name="save_draft">Salvar rascunho</string>
     <string name="discard_draft">Descartar rascunho</string>
     <string name="clear_drafts">Limpar todos os rascunhos</string>
-    <string name="more_sections">Mais seções</string>
-    <string name="list">Lista</string>
     <string name="delete">Excluir</string>
     <string name="full_text">Texto completo</string>
     <string name="empty_text">[Esta história não tem conteúdo]</string>

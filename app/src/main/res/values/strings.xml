@@ -89,16 +89,9 @@
     <string name="no_stories_search">Couldn\'t find what you\'re looking for</string>
 
     <!-- preferences -->
-    <string name="display">Display</string>
-    <string name="pref_category_appearance">Appearance</string>
-    <string name="pref_category_typography">Typography</string>
     <string name="pref_category_navigation">Navigation</string>
     <string name="pref_category_browser">Browser</string>
-    <string name="pref_category_layout">Layout</string>
-    <string name="pref_category_behaviour">Behaviour</string>
     <string name="pref_category_swipe">Swipe actions</string>
-    <string name="pref_category_display">Display</string>
-    <string name="pref_category_threads">Thread colours</string>
     <string name="pref_category_theme">Theme</string>
     <string name="pref_category_story_list_typography">Story list typography</string>
     <string name="pref_category_comment_typography">Comment typography</string>
@@ -136,8 +129,6 @@
     <string name="pref_search_sort_title">Sort by</string>
     <string name="pref_search_sort_value_recent">recent</string>
     <string name="pref_search_sort_value_default">default</string>
-    <string name="pref_text_size_title">Text size</string>
-    <string name="pref_font_title">Font</string>
     <string name="pref_text_size_list_title">Story list text size</string>
     <string name="pref_font_list_title">Story list font</string>
     <string name="pref_font_weight_list_title">Story list font weight</string>
@@ -180,7 +171,6 @@
     <string name="pref_volume_summary">Scroll up/down with volume keys</string>
     <string name="pref_ad_block_title">Block ads</string>
     <string name="pref_ad_block_summary">Enable simple ad blocker for internal browser</string>
-    <string name="pref_line_height_title">Line spacing</string>
     <string name="pref_compact_title_size_desc">Story headline font size in compact mode</string>
     <string name="pref_compact_subtitle_size_desc">Story source and time font size in compact mode</string>
     <string name="pref_list_item_view_title">Show as cards</string>
@@ -188,7 +178,6 @@
     <string name="pref_list_compact_summary">Tighter rows and a narrower score column for wider titles</string>
     <string name="pref_compact_title_size_title">Compact title size</string>
     <string name="pref_compact_subtitle_size_title">Compact subtitle size</string>
-    <string name="pref_font_weight_title">Font weight</string>
     <string name="font_weight_regular">Regular</string>
     <string name="font_weight_bold">Bold</string>
     <string name="font_weight_italic">Italic</string>
@@ -402,7 +391,6 @@
     <string name="offline">Offline</string>
     <string name="offline_notice">You\'re currently offline</string>
     <string name="download_in_progress">Download in progress</string>
-    <string name="love_it">I love it!</string>
     <string name="display_options">Display options</string>
     <string name="pull_up_hint">Pull up for more</string>
     <string name="find_in_page">Find in page</string>
@@ -427,8 +415,6 @@
     <string name="save_draft">Save draft</string>
     <string name="discard_draft">Discard draft</string>
     <string name="clear_drafts">Clear all drafts</string>
-    <string name="more_sections">More sections</string>
-    <string name="list">List</string>
     <string name="delete">Delete</string>
     <string name="full_text">Full text</string>
     <string name="empty_text">[This story has no content]</string>

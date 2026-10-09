@@ -66,7 +66,6 @@
     <string name="search">অনুসন্ধান</string>
     <string name="hint_search_saved_stories">সংরক্ষিত গল্প অনুসন্ধান করুন</string>
     <string name="no_stories_search">আপনি যা খুঁজছেন তা পাওয়া যায়নি</string>
-    <string name="display">প্রদর্শন</string>
     <string name="pref_external_title">বাহ্যিক ব্রাউজার ব্যবহার করুন</string>
     <string name="pref_external_summary">বাহ্যিক ব্রাউজারে নিবন্ধ পড়ুন</string>
     <string name="pref_color_code_title">রঙ কোড</string>
@@ -90,8 +89,6 @@
     <string name="pref_search_sort_title">সাজান</string>
     <string name="pref_search_sort_value_recent">সাম্প্রতিক</string>
     <string name="pref_search_sort_value_default">ডিফল্ট</string>
-    <string name="pref_text_size_title">টেক্সট সাইজ</string>
-    <string name="pref_font_title">ফন্ট</string>
     <string name="pref_comment_display_title">থ্রেড</string>
     <string name="pref_max_lines_title">দীর্ঘ মন্তব্য</string>
     <string name="pref_multi_window_title">মাল্টি-উইন্ডো মোড</string>
@@ -117,7 +114,6 @@
     <string name="pref_volume_summary">ভলিউম কী দিয়ে উপরে/নিচে স্ক্রল করুন</string>
     <string name="pref_ad_block_title">বিজ্ঞাপন ব্লক করুন</string>
     <string name="pref_ad_block_summary">অভ্যন্তরীণ ব্রাউজারের জন্য সাধারণ বিজ্ঞাপন ব্লকার সক্ষম করুন</string>
-    <string name="pref_line_height_title">লাইন হাইট</string>
     <string name="pref_list_item_view_title">কার্ড হিসাবে দেখান</string>
     <string name="pref_list_compact_title">কমপ্যাক্ট তালিকা ফাঁক</string>
     <string name="pref_list_compact_summary">চওড়া শিরোনামের জন্য সংকীর্ণ সারি এবং সংকীর্ণ স্কোর কলাম</string>
@@ -315,7 +311,6 @@
     <string name="offline">অফলাইন</string>
     <string name="offline_notice">আপনি বর্তমানে অফলাইনে আছেন</string>
     <string name="download_in_progress">ডাউনলোড চলছে</string>
-    <string name="love_it">আমি এটা পছন্দ করি!</string>
     <string name="display_options">প্রদর্শন অপশন</string>
     <string name="pull_up_hint">আরও জন্য উপরে টানুন</string>
     <string name="find_in_page">পেজে খুঁজুন</string>
@@ -340,8 +335,6 @@
     <string name="save_draft">ড্রাফট সংরক্ষণ করুন</string>
     <string name="discard_draft">ড্রাফট বাতিল করুন</string>
     <string name="clear_drafts">সব ড্রাফট মুছুন</string>
-    <string name="more_sections">আরও বিভাগ</string>
-    <string name="list">তালিকা</string>
     <string name="delete">মুছুন</string>
     <string name="full_text">সম্পূর্ণ টেক্সট</string>
     <string name="empty_text">[এই গল্পে কোনো কন্টেন্ট নেই]</string>

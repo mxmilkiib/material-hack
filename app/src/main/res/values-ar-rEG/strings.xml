@@ -66,7 +66,6 @@
     <string name="search">بحث</string>
     <string name="hint_search_saved_stories">بحث في القصص المحفوظة</string>
     <string name="no_stories_search">مقدرتش تلقى اللي بتدور عليه</string>
-    <string name="display">العرض</string>
     <string name="pref_external_title">استخدم براوزر خارجي</string>
     <string name="pref_external_summary">اقرأ المقالات في براوزر خارجي</string>
     <string name="pref_color_code_title">كود اللون</string>
@@ -90,8 +89,6 @@
     <string name="pref_search_sort_title">رتب حسب</string>
     <string name="pref_search_sort_value_recent">الأحدث</string>
     <string name="pref_search_sort_value_default">افتراضي</string>
-    <string name="pref_text_size_title">حجم النص</string>
-    <string name="pref_font_title">الخط</string>
     <string name="pref_comment_display_title">الموضوع</string>
     <string name="pref_max_lines_title">تعليق طويل</string>
     <string name="pref_multi_window_title">وضع نوافذ متعددة</string>
@@ -117,7 +114,6 @@
     <string name="pref_volume_summary">سكرول لفوق/لتحت بأزرار الصوت</string>
     <string name="pref_ad_block_title">بلوك الإعلانات</string>
     <string name="pref_ad_block_summary">فعّل بلوك إعلانات بسيط للبراوزر الداخلي</string>
-    <string name="pref_line_height_title">ارتفاع السطر</string>
     <string name="pref_list_item_view_title">أظهر ككروت</string>
     <string name="pref_list_compact_title">مسافة قائمة مضغوطة</string>
     <string name="pref_list_compact_summary">صفوف أضيق وعمود نقاط أضيق للعناوين الأعرض</string>
@@ -315,7 +311,6 @@
     <string name="offline">أوفلاين</string>
     <string name="offline_notice">أنت دلوقتي أوفلاين</string>
     <string name="download_in_progress">التنزيل شغال</string>
-    <string name="love_it">أنا بحب ده!</string>
     <string name="display_options">خيارات العرض</string>
     <string name="pull_up_hint">اسحب لفوق عشان أكتر</string>
     <string name="find_in_page">ابحث في الصفحة</string>
@@ -340,8 +335,6 @@
     <string name="save_draft">خزن المسودة</string>
     <string name="discard_draft">تجاهل المسودة</string>
     <string name="clear_drafts">مسح كل المسودات</string>
-    <string name="more_sections">أقسام أكتر</string>
-    <string name="list">قائمة</string>
     <string name="delete">حذف</string>
     <string name="full_text">النص الكامل</string>
     <string name="empty_text">[القصة دي مافيهاش محتوى]</string>

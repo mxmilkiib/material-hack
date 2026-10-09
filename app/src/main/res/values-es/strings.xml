@@ -30,7 +30,6 @@
     <string name="search">Buscar</string>
     <string name="hint_search_saved_stories">Buscar en las historias guardadas</string>
     <string name="no_stories_search">No se encuentra lo que buscas</string>
-    <string name="display">Visualización</string>
     <string name="pref_external_title">Usar navegador externo</string>
     <string name="pref_external_summary">Leer articulos en el navegador externo</string>
     <string name="pref_color_code_title">Código de color</string>
@@ -46,8 +45,6 @@
     <string name="pref_search_sort_title">Ordenar por</string>
     <string name="pref_search_sort_value_recent">reciente</string>
     <string name="pref_search_sort_value_default">por defecto</string>
-    <string name="pref_text_size_title">Tamaño del texto</string>
-    <string name="pref_font_title">Letra</string>
     <string name="pref_comment_display_title">Hilo</string>
     <string name="pref_max_lines_title">Comentario largo</string>
     <string name="pref_multi_window_title">Modo multi-ventana</string>
@@ -72,7 +69,6 @@
     <string name="pref_volume_summary">Desplazarse arriba/abajo con los botones de volumen</string>
     <string name="pref_ad_block_title">Bloquear anuncios</string>
     <string name="pref_ad_block_summary">Activar bloqueador de anuncios sencillo en el navegador interno de la aplicación</string>
-    <string name="pref_line_height_title">Espacio entre líneas</string>
     <string name="pref_list_item_view_title">Mostrar vista como carta</string>
     <string name="pref_thread_indicator_title">Indicador del hilo</string>
     <string name="pref_widget_section_title">Sección</string>
@@ -235,7 +231,6 @@
     <string name="logout">Finalizar sesión</string>
     <string name="offline_notice">Estás actualmente desconectado</string>
     <string name="download_in_progress">Descarga en progreso</string>
-    <string name="love_it">Me encanta!</string>
     <string name="display_options">Opciones de visualización</string>
     <string name="pull_up_hint">Desliza hacia abajo para ver más</string>
     <string name="find_in_page">Buscar en la página</string>
@@ -259,8 +254,6 @@
     <string name="save_draft">Guardar borrador</string>
     <string name="discard_draft">Descartar borrador</string>
     <string name="clear_drafts">Descartar todos los borradores</string>
-    <string name="more_sections">Más secciones</string>
-    <string name="list">Lista</string>
     <string name="delete">Borrar</string>
     <string name="remove_account">Borrar</string>
     <string name="full_text">Texto completo</string>

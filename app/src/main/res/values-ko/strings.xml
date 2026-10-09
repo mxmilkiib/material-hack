@@ -66,7 +66,6 @@
     <string name="search">검색</string>
     <string name="hint_search_saved_stories">저장된 스토리 검색</string>
     <string name="no_stories_search">찾으시는 것을 찾을 수 없습니다</string>
-    <string name="display">표시</string>
     <string name="pref_external_title">외부 브라우저 사용</string>
     <string name="pref_external_summary">외부 브라우저에서 기사 읽기</string>
     <string name="pref_color_code_title">색상 코드</string>
@@ -90,8 +89,6 @@
     <string name="pref_search_sort_title">정렬 기준</string>
     <string name="pref_search_sort_value_recent">최신</string>
     <string name="pref_search_sort_value_default">기본값</string>
-    <string name="pref_text_size_title">텍스트 크기</string>
-    <string name="pref_font_title">폰트</string>
     <string name="pref_comment_display_title">스레드</string>
     <string name="pref_max_lines_title">긴 댓글</string>
     <string name="pref_multi_window_title">다중 창 모드</string>
@@ -117,7 +114,6 @@
     <string name="pref_volume_summary">볼륨 키로 위/아래 스크롤</string>
     <string name="pref_ad_block_title">광고 차단</string>
     <string name="pref_ad_block_summary">내부 브라우저용 간단 광고 차단기 활성화</string>
-    <string name="pref_line_height_title">줄 간격</string>
     <string name="pref_list_item_view_title">카드로 표시</string>
     <string name="pref_list_compact_title">컴팩트 리스트 간격</string>
     <string name="pref_list_compact_summary">더 넓은 제목을 위한 더 좁은 행과 더 좁은 점수 열</string>
@@ -315,7 +311,6 @@
     <string name="offline">오프라인</string>
     <string name="offline_notice">현재 오프라인입니다</string>
     <string name="download_in_progress">다운로드 진행 중</string>
-    <string name="love_it">이걸 좋아합니다!</string>
     <string name="display_options">표시 옵션</string>
     <string name="pull_up_hint">더 보려면 위로 당기</string>
     <string name="find_in_page">페이지에서 찾기</string>
@@ -340,8 +335,6 @@
     <string name="save_draft">초안 저장</string>
     <string name="discard_draft">초안 폐기</string>
     <string name="clear_drafts">모든 초안 지우기</string>
-    <string name="more_sections">더 많은 섹션</string>
-    <string name="list">리스트</string>
     <string name="delete">삭제</string>
     <string name="full_text">전체 텍스트</string>
     <string name="empty_text">[이 스토리에는 콘텐츠가 없습니다]</string>

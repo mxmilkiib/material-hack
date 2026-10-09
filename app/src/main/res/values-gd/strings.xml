@@ -66,7 +66,6 @@
     <string name="search">Lorg</string>
     <string name="hint_search_saved_stories">Lorg sgeulachdan air an sàbhaladh</string>
     <string name="no_stories_search">Cha do lorg mi dhut na bha thu a\' sireadh</string>
-    <string name="display">Sealladh</string>
     <string name="pref_external_title">Cleachd brabhsair eile</string>
     <string name="pref_external_summary">Leugh artaigilean ann am brabhsair eile</string>
     <string name="pref_color_code_title">Còd datha</string>
@@ -90,8 +89,6 @@
     <string name="pref_search_sort_title">Seòrsaich a-rèir</string>
     <string name="pref_search_sort_value_recent">as ùire</string>
     <string name="pref_search_sort_value_default">bunaiteach</string>
-    <string name="pref_text_size_title">Meud teacsa</string>
-    <string name="pref_font_title">Clò</string>
     <string name="pref_comment_display_title">Snàithlean</string>
     <string name="pref_max_lines_title">Beachd fada</string>
     <string name="pref_multi_window_title">Modh ioma-uinneag</string>
@@ -117,7 +114,6 @@
     <string name="pref_volume_summary">Scrollaich suas/sìos le putan meudachd</string>
     <string name="pref_ad_block_title">Bac sanasan</string>
     <string name="pref_ad_block_summary">Cuir an comas bacair sanasan sìmplidh airson brabhsair inntearnail</string>
-    <string name="pref_line_height_title">Beàrn loidhne</string>
     <string name="pref_list_item_view_title">Seall mar chairtean</string>
     <string name="pref_list_compact_title">Beàrn liosta compact</string>
     <string name="pref_list_compact_summary">Ròghan nas teanna agus colbh sgòrean nas cumhaiche airson tiotalan nas leithna</string>
@@ -315,7 +311,6 @@
     <string name="offline">Eadar-lìn dheth</string>
     <string name="offline_notice">Tha tu eadar-lìn dheth an-dràsta</string>
     <string name="download_in_progress">Luchdadh ann an dol</string>
-    <string name="love_it">Tha mi ga mholadh!</string>
     <string name="display_options">Roghainnean seallaidh</string>
     <string name="pull_up_hint">Tarraing suas airson barrachd</string>
     <string name="find_in_page">Lorg ann an duilleag</string>
@@ -340,8 +335,6 @@
     <string name="save_draft">Sàbhail an dreach</string>
     <string name="discard_draft">Tilg air falbh an dreach</string>
     <string name="clear_drafts">Falamhaich a h-uile dreach</string>
-    <string name="more_sections">Barrachd earrannan</string>
-    <string name="list">Liosta</string>
     <string name="delete">Sguab às</string>
     <string name="full_text">Teacsa làn</string>
     <string name="empty_text">[Chan eil susbaint aig an sgeulachd seo]</string>

@@ -66,7 +66,6 @@
     <string name="search">Search</string>
     <string name="hint_search_saved_stories">Search saved stories</string>
     <string name="no_stories_search">Couldn\'t find what you\'re looking for</string>
-    <string name="display">Display</string>
     <string name="pref_external_title">Use external browser</string>
     <string name="pref_external_summary">Read articles in external browser</string>
     <string name="pref_color_code_title">Color code</string>
@@ -90,8 +89,6 @@
     <string name="pref_search_sort_title">Sort by</string>
     <string name="pref_search_sort_value_recent">recent</string>
     <string name="pref_search_sort_value_default">default</string>
-    <string name="pref_text_size_title">Text size</string>
-    <string name="pref_font_title">Font</string>
     <string name="pref_comment_display_title">Thread</string>
     <string name="pref_max_lines_title">Long comment</string>
     <string name="pref_multi_window_title">Multi-window mode</string>
@@ -117,7 +114,6 @@
     <string name="pref_volume_summary">Scroll up/down with volume keys</string>
     <string name="pref_ad_block_title">Block ads</string>
     <string name="pref_ad_block_summary">Enable simple ad blocker for internal browser</string>
-    <string name="pref_line_height_title">Line spacing</string>
     <string name="pref_list_item_view_title">Show as cards</string>
     <string name="pref_list_compact_title">Compact list spacing</string>
     <string name="pref_list_compact_summary">Tighter rows and a narrower score column for wider titles</string>
@@ -315,7 +311,6 @@
     <string name="offline">Offline</string>
     <string name="offline_notice">You\'re currently offline</string>
     <string name="download_in_progress">Download in progress</string>
-    <string name="love_it">I love it!</string>
     <string name="display_options">Display options</string>
     <string name="pull_up_hint">Pull up for more</string>
     <string name="find_in_page">Find in page</string>
@@ -340,8 +335,6 @@
     <string name="save_draft">Save draft</string>
     <string name="discard_draft">Discard draft</string>
     <string name="clear_drafts">Clear all drafts</string>
-    <string name="more_sections">More sections</string>
-    <string name="list">List</string>
     <string name="delete">Delete</string>
     <string name="full_text">Full text</string>
     <string name="empty_text">[This story has no content]</string>

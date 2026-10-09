@@ -66,7 +66,6 @@
     <string name="search">Szukaj</string>
     <string name="hint_search_saved_stories">Przeszukaj zapisane historie</string>
     <string name="no_stories_search">Nie znaleziono tego, czego szukasz</string>
-    <string name="display">Wyświetlanie</string>
     <string name="pref_external_title">Użyj zewnętrznej przeglądarki</string>
     <string name="pref_external_summary">Czytaj artykuły w zewnętrznej przeglądarce</string>
     <string name="pref_color_code_title">Kod koloru</string>
@@ -90,8 +89,6 @@
     <string name="pref_search_sort_title">Sortuj według</string>
     <string name="pref_search_sort_value_recent">najnowsze</string>
     <string name="pref_search_sort_value_default">domyślne</string>
-    <string name="pref_text_size_title">Rozmiar tekstu</string>
-    <string name="pref_font_title">Czcionka</string>
     <string name="pref_comment_display_title">Wątek</string>
     <string name="pref_max_lines_title">Długi komentarz</string>
     <string name="pref_multi_window_title">Tryb wielu okien</string>
@@ -117,7 +114,6 @@
     <string name="pref_volume_summary">Przewij w górę/dół klawiszami głośności</string>
     <string name="pref_ad_block_title">Blokuj reklamy</string>
     <string name="pref_ad_block_summary">Włącz prosty bloker reklam dla wewnętrznej przeglądarki</string>
-    <string name="pref_line_height_title">Odstęp między wierszami</string>
     <string name="pref_list_item_view_title">Pokaż jako karty</string>
     <string name="pref_list_compact_title">Kompaktowy odstęp listy</string>
     <string name="pref_list_compact_summary">Cieńsze wiersze i węższa kolumna punktów dla szerszych tytułów</string>
@@ -315,7 +311,6 @@
     <string name="offline">Offline</string>
     <string name="offline_notice">Jesteś obecnie offline</string>
     <string name="download_in_progress">Pobieranie w toku</string>
-    <string name="love_it">Uwielbiam to!</string>
     <string name="display_options">Opcje wyświetlania</string>
     <string name="pull_up_hint">Pociągnij w górę aby zobaczyć więcej</string>
     <string name="find_in_page">Znajdź na stronie</string>
@@ -340,8 +335,6 @@
     <string name="save_draft">Zapisz szkic</string>
     <string name="discard_draft">Odrzuć szkic</string>
     <string name="clear_drafts">Wyczyść wszystkie szkice</string>
-    <string name="more_sections">Więcej sekcji</string>
-    <string name="list">Lista</string>
     <string name="delete">Usuń</string>
     <string name="full_text">Pełny tekst</string>
     <string name="empty_text">[Ta historia nie ma treści]</string>

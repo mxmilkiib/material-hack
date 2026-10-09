@@ -66,7 +66,6 @@
     <string name="search">தேடு</string>
     <string name="hint_search_saved_stories">சேமிக்கப்பட்ட கதைகளைத் தேடு</string>
     <string name="no_stories_search">நீங்கள் தேடுவதைக் கண்டுபிடிக்க முடியவில்லை</string>
-    <string name="display">காட்சி</string>
     <string name="pref_external_title">வெளிப்புற உலாவியைப் பயன்படுத்து</string>
     <string name="pref_external_summary">வெளிப்புற உலாவியில் கட்டுரைகளைப் படி</string>
     <string name="pref_color_code_title">நிறக் குறியீடு</string>
@@ -90,8 +89,6 @@
     <string name="pref_search_sort_title">வரிசைப்படுத்து</string>
     <string name="pref_search_sort_value_recent">சமீபத்திய</string>
     <string name="pref_search_sort_value_default">இயல்புநிலை</string>
-    <string name="pref_text_size_title">உரை அளவு</string>
-    <string name="pref_font_title">எழுத்துரு</string>
     <string name="pref_comment_display_title">நூல்</string>
     <string name="pref_max_lines_title">நீண்ட கருத்து</string>
     <string name="pref_multi_window_title">பல-சாளர முறை</string>
@@ -117,7 +114,6 @@
     <string name="pref_volume_summary">ஒலிச்சரிவு விசைகளுடன் மேலே/கீழே ஸ்க்ரோல் செய்</string>
     <string name="pref_ad_block_title">விளம்பரங்களைத் தடு</string>
     <string name="pref_ad_block_summary">உள் உலாவிக்கு எளிய விளம்பரத் தடுப்பியை இயக்கு</string>
-    <string name="pref_line_height_title">வரி உயரம்</string>
     <string name="pref_list_item_view_title">அட்டைகளாகக் காட்டு</string>
     <string name="pref_list_compact_title">காம்பாக்ட் பட்டியல் இடைவெளி</string>
     <string name="pref_list_compact_summary">அகலமான தலைப்புகளுக்கு இறுக்கமான வரிகள் மற்றும் இறுக்கமான ஸ்கோர் நெடுவரிசை</string>
@@ -315,7 +311,6 @@
     <string name="offline">ஆஃப்லைன்</string>
     <string name="offline_notice">நீங்கள் தற்போது ஆஃப்லைனில் உள்ளீர்கள்</string>
     <string name="download_in_progress">பதிவிறக்கு நடந்து கொண்டிருக்கிறது</string>
-    <string name="love_it">இதை நான் விரும்புகிறேன்!</string>
     <string name="display_options">காட்சி விருப்பங்கள்</string>
     <string name="pull_up_hint">மேலுக்கு இழுக்கு மேலும்</string>
     <string name="find_in_page">பக்கத்தில் தேடு</string>
@@ -340,8 +335,6 @@
     <string name="save_draft">வரைவைச் சேமி</string>
     <string name="discard_draft">வரைவை நிராகரி</string>
     <string name="clear_drafts">அனைத்து வரைவுகளையும் அழி</string>
-    <string name="more_sections">மேலும் பிரிவுகள்</string>
-    <string name="list">பட்டியல்</string>
     <string name="delete">நீக்கு</string>
     <string name="full_text">முழு உரை</string>
     <string name="empty_text">[இந்தக் கதையில் உள்ளடக்கம் இல்லை]</string>

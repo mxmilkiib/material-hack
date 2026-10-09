@@ -66,7 +66,6 @@
     <string name="search">ፈልግ</string>
     <string name="hint_search_saved_stories">የተቀመጡ ታሪኮች ፈልግ</string>
     <string name="no_stories_search">የፈለጉትን ማግኘት አልችልም</string>
-    <string name="display">አሳይ</string>
     <string name="pref_external_title">ውጫ አሳሽ ተጠቀም</string>
     <string name="pref_external_summary">በውጫ አሳሽ ውስጥ አርቲክሎች ያንብሡ</string>
     <string name="pref_color_code_title">ቀለም ኮድ</string>
@@ -90,8 +89,6 @@
     <string name="pref_search_sort_title">በዘዴ</string>
     <string name="pref_search_sort_value_recent">በቅርብ ጊዜ</string>
     <string name="pref_search_sort_value_default">ነባብ</string>
-    <string name="pref_text_size_title">የጽሑፍ መጠን</string>
-    <string name="pref_font_title">ፊደል</string>
     <string name="pref_comment_display_title">ክፍል</string>
     <string name="pref_max_lines_title">ረጅም አስተያየም</string>
     <string name="pref_multi_window_title">በአንድ ዙሪያ ሁኔታ</string>
@@ -117,7 +114,6 @@
     <string name="pref_volume_summary">በድምጽ ቁልፎች አርንብር እና አውርር</string>
     <string name="pref_ad_block_title">ማስታወሻዎች አግል</string>
     <string name="pref_ad_block_summary">ለውስጫ አሳሽ ቀላል ማስታወሻ አግልን አንቃ</string>
-    <string name="pref_line_height_title">የመስመር ክፍተኛ</string>
     <string name="pref_list_item_view_title">እንደ ካርድ አሳይ</string>
     <string name="pref_list_compact_title">ክፍል ዝርዝር ክፍተኛ</string>
     <string name="pref_list_compact_summary">ለሰፊት አርንብሮች ቀጥታ ረድሮች እና ቀጥታ ነጥት አምራር</string>
@@ -315,7 +311,6 @@
     <string name="offline">ኦፍላይን</string>
     <string name="offline_notice">አሁን ኦፍላይን ነዎት</string>
     <string name="download_in_progress">ውርድ በሂደት ላይ ነው</string>
-    <string name="love_it">ይህን አወዳለሁ!</string>
     <string name="display_options">የአሳይ አማራጮች</string>
     <string name="pull_up_hint">ለተጨማሪ ወደ ላይ ይጎት</string>
     <string name="find_in_page">በገጽ ውስጥ ፈልግ</string>
@@ -340,8 +335,6 @@
     <string name="save_draft">ሕትሙን አስቀምጥ</string>
     <string name="discard_draft">ሕትሙን አስወጣ</string>
     <string name="clear_drafts">ሁሉም ሕትሞች አጽዳፍ</string>
-    <string name="more_sections">ተጨማሪ ክፍሎች</string>
-    <string name="list">ዝርዝር</string>
     <string name="delete">አጽዳፍ</string>
     <string name="full_text">ሙሉ ጽሑፍ</string>
     <string name="empty_text">[ይህ ታሪኮ ይዘት የለም]</string>

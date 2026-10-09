@@ -66,7 +66,6 @@
     <string name="search">Maghanap</string>
     <string name="hint_search_saved_stories">Maghanap ng nai-save na kwento</string>
     <string name="no_stories_search">Hindi natagpuan ang hinahanap mo</string>
-    <string name="display">Display</string>
     <string name="pref_external_title">Gamitin ang panlabas na browser</string>
     <string name="pref_external_summary">Magbasa ng mga artikulo sa panlabas na browser</string>
     <string name="pref_color_code_title">Color code</string>
@@ -90,8 +89,6 @@
     <string name="pref_search_sort_title">Ayusin ayon sa</string>
     <string name="pref_search_sort_value_recent">pinakabago</string>
     <string name="pref_search_sort_value_default">default</string>
-    <string name="pref_text_size_title">Laki ng teksto</string>
-    <string name="pref_font_title">Font</string>
     <string name="pref_comment_display_title">Thread</string>
     <string name="pref_max_lines_title">Mahabang komento</string>
     <string name="pref_multi_window_title">Multi-window mode</string>
@@ -117,7 +114,6 @@
     <string name="pref_volume_summary">Scroll pataas/pababa gamit ang volume keys</string>
     <string name="pref_ad_block_title">Block ang mga ad</string>
     <string name="pref_ad_block_summary">Paganahin ang simple na ad blocker para sa internal browser</string>
-    <string name="pref_line_height_title">Taas ng linya</string>
     <string name="pref_list_item_view_title">Ipakita bilang mga card</string>
     <string name="pref_list_compact_title">Compact na list spacing</string>
     <string name="pref_list_compact_summary">Mas maikling mga row at mas makitid na column ng score para sa mas malawak na mga title</string>
@@ -315,7 +311,6 @@
     <string name="offline">Offline</string>
     <string name="offline_notice">Ikaw ay offline ngayon</string>
     <string name="download_in_progress">Download ay nagpapatuloy</string>
-    <string name="love_it">Mahal ko ito!</string>
     <string name="display_options">Mga opsyon ng display</string>
     <string name="pull_up_hint">I-pull pataas para sa higit pa</string>
     <string name="find_in_page">Maghanap sa pahina</string>
@@ -340,8 +335,6 @@
     <string name="save_draft">I-save ang draft</string>
     <string name="discard_draft">I-discard ang draft</string>
     <string name="clear_drafts">Alisin lahat ng draft</string>
-    <string name="more_sections">Higit pang mga seksyon</string>
-    <string name="list">List</string>
     <string name="delete">I-delete</string>
     <string name="full_text">Buong teksto</string>
     <string name="empty_text">[Walang content ang kwentong ito]</string>
