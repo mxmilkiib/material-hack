@@ -702,12 +702,12 @@ public class AppUtils {
     }
 
     public static boolean urlEquals(String thisUrl, String thatUrl) {
-        if (AndroidUtils.TextUtils.isEmpty(thisUrl) || AndroidUtils.TextUtils.isEmpty(thatUrl)) {
+        if (TextUtils.isEmpty(thisUrl) || TextUtils.isEmpty(thatUrl)) {
             return false;
         }
         thisUrl = thisUrl.endsWith("/") ? thisUrl : thisUrl + "/";
         thatUrl = thatUrl.endsWith("/") ? thatUrl : thatUrl + "/";
-        return AndroidUtils.TextUtils.equals(thisUrl, thatUrl);
+        return TextUtils.equals(thisUrl, thatUrl);
     }
 
     static class SystemUiHelper {

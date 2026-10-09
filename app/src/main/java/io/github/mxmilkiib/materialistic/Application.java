@@ -58,7 +58,6 @@ public class Application extends android.app.Application implements Injectable {
                     .penaltyLog()
                     .build());
         }
-        Preferences.migrate(this);
         TYPE_FACE = FontCache.getInstance().get(this, Preferences.Theme.getTypeface(this),
                 Preferences.getFontWeight(this));
         AppUtils.registerAccountsUpdatedListener(this);

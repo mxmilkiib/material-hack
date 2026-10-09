@@ -65,13 +65,6 @@ public class Preferences {
         Readability
     }
 
-    private static final BoolToStringPref[] PREF_MIGRATION = new BoolToStringPref[]{
-            new BoolToStringPref(R.string.pref_item_click, false,
-                    R.string.pref_story_display, R.string.pref_story_display_value_comments),
-            new BoolToStringPref(R.string.pref_item_search_recent, true,
-                    R.string.pref_search_sort, R.string.pref_search_sort_value_default)
-    };
-
     public static void sync(PreferenceManager preferenceManager) {
         Map<String, ?> map = preferenceManager.getSharedPreferences().getAll();
         for (String key : map.keySet()) {
@@ -85,31 +78,6 @@ public class Preferences {
             ListPreference listPref = (ListPreference) pref;
             pref.setSummary(listPref.getEntry());
         }
-    }
-
-    /**
-     * Migrate from boolean preferences to string preferences. Should be called only once
-     * when application is relaunched.
-     * If boolean preference has been set before, and value is not default, migrate to the new
-     * corresponding string value
-     * If boolean preference has been set before, but value is default, simply remove it
-     * @param context   application context
-     * TODO remove once all users migrated
-     */
-    public static void migrate(Context context) {
-        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
-        SharedPreferences.Editor editor = sp.edit();
-        for (BoolToStringPref pref : PREF_MIGRATION) {
-            if (pref.isChanged(context, sp)) {
-                editor.putString(context.getString(pref.newKey), context.getString(pref.newValue));
-            }
-
-            if (pref.hasOldValue(context, sp)) {
-                editor.remove(context.getString(pref.oldKey));
-            }
-        }
-
-        editor.apply();
     }
 
     public static boolean isListItemCardView(Context context) {
@@ -445,33 +413,6 @@ public class Preferences {
                 .edit()
                 .putBoolean(context.getString(key), value)
                 .apply();
-    }
-
-    public static class BoolToStringPref {
-        @Synthetic final int oldKey;
-        private final boolean oldDefault;
-        @Synthetic final int newKey;
-        @Synthetic final int newValue;
-
-        @Synthetic
-        BoolToStringPref(@StringRes int oldKey, boolean oldDefault,
-                         @StringRes int newKey, @StringRes int newValue) {
-            this.oldKey = oldKey;
-            this.oldDefault = oldDefault;
-            this.newKey = newKey;
-            this.newValue = newValue;
-        }
-
-        @Synthetic
-        boolean isChanged(Context context, SharedPreferences sp) {
-            return hasOldValue(context, sp) &&
-                    sp.getBoolean(context.getString(oldKey), oldDefault) != oldDefault;
-        }
-
-        @Synthetic
-        boolean hasOldValue(Context context, SharedPreferences sp) {
-            return sp.contains(context.getString(oldKey));
-        }
     }
 
     @PublicApi
