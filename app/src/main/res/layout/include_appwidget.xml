@@ -35,8 +35,7 @@
         android:layout_toStartOf="@+id/subtitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        tools:ignore="RtlSymmetry"
-        tools:targetApi="ice_cream_sandwich"/>
+        tools:ignore="RtlSymmetry"/>
 
     <TextView
         android:id="@id/subtitle"

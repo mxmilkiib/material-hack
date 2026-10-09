@@ -25,8 +25,7 @@
     android:animateLayoutChanges="true"
     android:clickable="true"
     android:focusable="true"
-    tools:context="io.github.mxmilkiib.materialistic.DrawerActivity"
-    tools:targetApi="honeycomb">
+    tools:context="io.github.mxmilkiib.materialistic.DrawerActivity">
 
     <FrameLayout
         android:layout_width="match_parent"

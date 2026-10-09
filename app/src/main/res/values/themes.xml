@@ -117,6 +117,8 @@
     </style>
 
     <style name="AppTheme" parent="BaseAppTheme">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">?android:attr/textColorPrimary</item>
     </style>
 
     <style name="AppTheme.Translucent">
@@ -126,6 +128,8 @@
     </style>
 
     <style name="AppTheme.Dark" parent="BaseAppTheme.Dark">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">?attr/colorPrimary</item>
     </style>
 
     <style name="AppTheme.Dark.Translucent">
@@ -135,6 +139,8 @@
     </style>
 
     <style name="AppTheme.DayNight" parent="BaseAppTheme.DayNight">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">?android:attr/textColorPrimary</item>
     </style>
 
     <style name="Black">
