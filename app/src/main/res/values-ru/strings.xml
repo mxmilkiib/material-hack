@@ -167,8 +167,6 @@
     </string>
     <string name="title_required">Заголовок обязателен</string>
     <string name="comment_required">Комментарий обязателен</string>
-    <string name="feedback_sent">Обратная связь отправлена. Спасибо!</string>
-    <string name="feedback_failed">Не удалось отправить, попробуйте снова</string>
     <string name="chooser_title">Открыть с помощью</string>
     <string name="title_activity_popular">Нагнать</string>
     <string name="range">Период</string>

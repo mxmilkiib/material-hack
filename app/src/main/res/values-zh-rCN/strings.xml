@@ -164,8 +164,6 @@
     </string>
     <string name="title_required">标题不能为空</string>
     <string name="comment_required">内容不能为空</string>
-    <string name="feedback_sent">非常感谢您的反馈</string>
-    <string name="feedback_failed">提交反馈失败，请稍后重试</string>
     <string name="chooser_title">打开使用</string>
     <string name="title_activity_popular">热门帖子</string>
     <string name="range">范围</string>

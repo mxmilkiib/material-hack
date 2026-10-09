@@ -163,8 +163,6 @@
     </string>
     <string name="title_required">Título é obrigatório</string>
     <string name="comment_required">Comentário é obrigatório</string>
-    <string name="feedback_sent">Feedback enviado. Obrigado!</string>
-    <string name="feedback_failed">Falha ao enviar, tente novamente</string>
     <string name="chooser_title">Abrir com</string>
     <string name="title_activity_popular">Pegar o Ritmo</string>
     <string name="range">Período</string>

@@ -163,8 +163,6 @@
     </string>
     <string name="title_required">Titel krävs</string>
     <string name="comment_required">Kommentar krävs</string>
-    <string name="feedback_sent">Feedback skickad. Tack!</string>
-    <string name="feedback_failed">Kunde inte skicka, försök igen</string>
     <string name="chooser_title">Öppna med</string>
     <string name="title_activity_popular">Hämta upp</string>
     <string name="range">Period</string>

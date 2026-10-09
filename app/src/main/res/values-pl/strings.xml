@@ -167,8 +167,6 @@
     </string>
     <string name="title_required">Tytuł jest wymagany</string>
     <string name="comment_required">Komentarz jest wymagany</string>
-    <string name="feedback_sent">Opinie wysłane. Dziękuję!</string>
-    <string name="feedback_failed">Nie udało się wysłać, spróbuj ponownie</string>
     <string name="chooser_title">Otwórz za pomocą</string>
     <string name="title_activity_popular">Nadrabianie</string>
     <string name="range">Zakres</string>

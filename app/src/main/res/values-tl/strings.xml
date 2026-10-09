@@ -163,8 +163,6 @@
     </string>
     <string name="title_required">Kailangan ang pamagat</string>
     <string name="comment_required">Kailangan ang komento</string>
-    <string name="feedback_sent">Naipadala ang feedback. Salamat!</string>
-    <string name="feedback_failed">Nabigo ang pagpapadala, subukang muli</string>
     <string name="chooser_title">Buksan gamit ang</string>
     <string name="title_activity_popular">Habol</string>
     <string name="range">Saklaw</string>

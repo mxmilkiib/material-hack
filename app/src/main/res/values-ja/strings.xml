@@ -161,8 +161,6 @@
     </string>
     <string name="title_required">タイトルは必須です</string>
     <string name="comment_required">コメントは必須です</string>
-    <string name="feedback_sent">フィードバックを送信しました。ありがとうございます！</string>
-    <string name="feedback_failed">送信に失敗しました、もう一度お試しください</string>
     <string name="chooser_title">で開く</string>
     <string name="title_activity_popular">追いつく</string>
     <string name="range">期間</string>

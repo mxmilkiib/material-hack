@@ -161,8 +161,6 @@
     </string>
     <string name="title_required">제목이 필요합니다</string>
     <string name="comment_required">댓글이 필요합니다</string>
-    <string name="feedback_sent">피드백 전송됨. 감사합니다!</string>
-    <string name="feedback_failed">전송 실패, 다시 시도하십시오</string>
     <string name="chooser_title">다음으로 열기</string>
     <string name="title_activity_popular">따라잡기</string>
     <string name="range">범위</string>

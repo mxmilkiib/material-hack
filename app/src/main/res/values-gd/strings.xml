@@ -167,8 +167,6 @@
     </string>
     <string name="title_required">Tha tiotal a dhìth</string>
     <string name="comment_required">Tha beachd a dhìth</string>
-    <string name="feedback_sent">Beachd air a chur. Mòran taing!</string>
-    <string name="feedback_failed">Dh\'fhàillig leis an cur, feuch ris a-rithist</string>
     <string name="chooser_title">Fosgail le</string>
     <string name="title_activity_popular">Lorg Dhut</string>
     <string name="range">Raon</string>

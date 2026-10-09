@@ -163,8 +163,6 @@
     </string>
     <string name="title_required">عنوان ضروری اے</string>
     <string name="comment_required">تبصرہ ضروری اے</string>
-    <string name="feedback_sent">فیڈ بیک بھیج گیا۔ شکریہ!</string>
-    <string name="feedback_failed">بھیجن وچ نہیں ہو سکیا، دوبارہ کوشش کرو</string>
     <string name="chooser_title">نال کھولو</string>
     <string name="title_activity_popular">پکڑو</string>
     <string name="range">حد</string>

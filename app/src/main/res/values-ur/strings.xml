@@ -163,8 +163,6 @@
     </string>
     <string name="title_required">عنوان ضروری ہے</string>
     <string name="comment_required">تبصرہ ضروری ہے</string>
-    <string name="feedback_sent">فیڈ بیک بھیجا گیا۔ شکریہ!</string>
-    <string name="feedback_failed">بھیجنے میں ناکام، دوبارہ کوشش کریں</string>
     <string name="chooser_title">کے ساتھ کھولیں</string>
     <string name="title_activity_popular">پکڑو</string>
     <string name="range">حد</string>

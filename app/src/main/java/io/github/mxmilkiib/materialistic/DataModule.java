@@ -29,7 +29,6 @@ import io.github.mxmilkiib.materialistic.accounts.UserServices;
 import io.github.mxmilkiib.materialistic.accounts.UserServicesClient;
 import io.github.mxmilkiib.materialistic.data.AlgoliaClient;
 import io.github.mxmilkiib.materialistic.data.AlgoliaPopularClient;
-import io.github.mxmilkiib.materialistic.data.FeedbackClient;
 import io.github.mxmilkiib.materialistic.data.HackerNewsClient;
 import io.github.mxmilkiib.materialistic.data.ItemManager;
 import io.github.mxmilkiib.materialistic.data.LocalCache;
@@ -69,11 +68,6 @@ public class DataModule {
 
     @Provides @Singleton
     public UserManager provideUserManager(HackerNewsClient client) {
-        return client;
-    }
-
-    @Provides @Singleton
-    public FeedbackClient provideFeedbackClient(FeedbackClient.Impl client) {
         return client;
     }
 

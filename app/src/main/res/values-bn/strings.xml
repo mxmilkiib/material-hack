@@ -163,8 +163,6 @@
     </string>
     <string name="title_required">শিরোনাম প্রয়োজন</string>
     <string name="comment_required">মন্তব্য প্রয়োজন</string>
-    <string name="feedback_sent">প্রতিক্রিয়া পাঠানো হয়েছে। ধন্যবাদ!</string>
-    <string name="feedback_failed">পাঠাতে ব্যর্থ, আবার চেষ্টা করুন</string>
     <string name="chooser_title">দিয়ে খুলুন</string>
     <string name="title_activity_popular">ধরুন</string>
     <string name="range">সীমা</string>

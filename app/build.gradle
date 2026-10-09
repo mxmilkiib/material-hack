@@ -12,7 +12,6 @@ android {
         versionCode 84
         versionName "4.1.2"
         buildConfigField "int", "LATEST_RELEASE", "84"
-        buildConfigField "String", "GITHUB_TOKEN", "\"" + (System.env.GITHUB_TOKEN ?: "") + "\""
         buildConfigField "long", "BUILD_TIME", System.currentTimeMillis() + "L"
         def gitCommit = "unknown"
         try {

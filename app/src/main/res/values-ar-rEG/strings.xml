@@ -171,8 +171,6 @@
     </string>
     <string name="title_required">العنوان مطلوب</string>
     <string name="comment_required">التعليق مطلوب</string>
-    <string name="feedback_sent">ردود الفعل مرسلة. شكرًا!</string>
-    <string name="feedback_failed">فشل الإرسال، حاول تاني</string>
     <string name="chooser_title">افتح بـ</string>
     <string name="title_activity_popular">لحق</string>
     <string name="range">المدى</string>

@@ -37,7 +37,6 @@ public interface ActivityComponent {
     void inject(BestActivity activity);
     void inject(ComposeActivity activity);
     void inject(FavoriteActivity activity);
-    void inject(FeedbackActivity activity);
     void inject(ItemActivity activity);
     void inject(JobsActivity activity);
     void inject(ListActivity activity);

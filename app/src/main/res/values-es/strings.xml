@@ -102,8 +102,6 @@
     <string name="feedback_note"><![CDATA[Tu opinión se hará pública como una <a href= https://github.com/mxmilkiib/material-hack/issues>cuestión en el repositorio Github de Materialistic]]></string>
     <string name="title_required">El título es obligatorio</string>
     <string name="comment_required">El comentario es obligatorio</string>
-    <string name="feedback_sent">Opinión enviada. Gracias!</string>
-    <string name="feedback_failed">Imposible enviar, por favor intentalo de nuevo</string>
     <string name="chooser_title">Abrir con</string>
     <string name="title_activity_popular">Ponte al día!</string>
     <string name="range">Rango</string>

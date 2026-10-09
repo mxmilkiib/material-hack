@@ -163,8 +163,6 @@
     </string>
     <string name="title_required">Title dey required</string>
     <string name="comment_required">Comment dey required</string>
-    <string name="feedback_sent">Feedback sent. Thank you!</string>
-    <string name="feedback_failed">Fail to send, try again</string>
     <string name="chooser_title">Open with</string>
     <string name="title_activity_popular">Catch Up</string>
     <string name="range">Range</string>

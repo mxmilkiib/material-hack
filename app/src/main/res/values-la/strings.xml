@@ -163,8 +163,6 @@
     </string>
     <string name="title_required">Titulus requiritur</string>
     <string name="comment_required">Commentarius requiritur</string>
-    <string name="feedback_sent">Feedback missum. Gratias!</string>
-    <string name="feedback_failed">Missum non successit, conare iterum</string>
     <string name="chooser_title">Aperire cum</string>
     <string name="title_activity_popular">Recapere</string>
     <string name="range">Rangus</string>

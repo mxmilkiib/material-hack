@@ -161,8 +161,6 @@
     </string>
     <string name="title_required">Judul diperlukan</string>
     <string name="comment_required">Komentar diperlukan</string>
-    <string name="feedback_sent">Umpan balik terkirim. Terima kasih!</string>
-    <string name="feedback_failed">Gagal mengirim, silakan coba lagi</string>
     <string name="chooser_title">Buka dengan</string>
     <string name="title_activity_popular">Menyusul</string>
     <string name="range">Rentang</string>

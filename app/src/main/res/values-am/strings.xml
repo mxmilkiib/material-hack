@@ -163,8 +163,6 @@
     </string>
     <string name="title_required">ርዕስ ያስፈልጋል</string>
     <string name="comment_required">አስተያየም ያስፈልጋል</string>
-    <string name="feedback_sent">አስተያየም ተልኳል። አመሰግናለሁ!</string>
-    <string name="feedback_failed">መላክ አልተቻለም፣ እንደግ ይሞክሩ</string>
     <string name="chooser_title">በእር ክፈት</string>
     <string name="title_activity_popular">አካት</string>
     <string name="range">ክልል</string>

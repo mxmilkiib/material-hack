@@ -163,8 +163,6 @@
     </string>
     <string name="title_required">Le titre est requis</string>
     <string name="comment_required">Le commentaire est requis</string>
-    <string name="feedback_sent">Commentaires envoyés. Merci !</string>
-    <string name="feedback_failed">Échec de l\'envoi, veuillez réessayer</string>
     <string name="chooser_title">Ouvrir avec</string>
     <string name="title_activity_popular">Rattraper</string>
     <string name="range">Période</string>

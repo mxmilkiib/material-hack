@@ -163,8 +163,6 @@
     </string>
     <string name="title_required">Başlık gereklidir</string>
     <string name="comment_required">Yorum gereklidir</string>
-    <string name="feedback_sent">Geri bildirim gönderildi. Teşekkürler!</string>
-    <string name="feedback_failed">Gönderilemedi, tekrar deneyin</string>
     <string name="chooser_title">Şununla aç</string>
     <string name="title_activity_popular">Yakala</string>
     <string name="range">Aralık</string>

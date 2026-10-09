@@ -163,8 +163,6 @@
     </string>
     <string name="title_required">தலைப்பு தேவை</string>
     <string name="comment_required">கருத்து தேவை</string>
-    <string name="feedback_sent">கருத்து அனுப்பப்பட்டது. நன்றி!</string>
-    <string name="feedback_failed">அனுப்ப முடியவில்லை, மீண்டும் முயற்சிக்கவும்</string>
     <string name="chooser_title">இதனுடன் திறக்க</string>
     <string name="title_activity_popular">பிடிப்பு</string>
     <string name="range">வரம்பு</string>

@@ -163,8 +163,6 @@
     </string>
     <string name="title_required">शीर्षक आवश्यक है</string>
     <string name="comment_required">टिप्पणी आवश्यक है</string>
-    <string name="feedback_sent">प्रतिक्रिया भेजी गई। धन्यवाद!</string>
-    <string name="feedback_failed">भेजने में विफल, कृपया पुनः प्रयास करें</string>
     <string name="chooser_title">के साथ खोलें</string>
     <string name="title_activity_popular">पकड़ें</string>
     <string name="range">सीमा</string>

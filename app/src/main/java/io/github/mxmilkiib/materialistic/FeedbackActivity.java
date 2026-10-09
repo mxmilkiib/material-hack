@@ -17,28 +17,19 @@
 
 package io.github.mxmilkiib.materialistic;
 
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import com.google.android.material.textfield.TextInputLayout;
 import android.view.View;
 import android.view.Window;
 import android.widget.EditText;
 import android.widget.TextView;
-import android.widget.Toast;
 
-import java.lang.ref.WeakReference;
-
-import javax.inject.Inject;
-
-import io.github.mxmilkiib.materialistic.annotation.Synthetic;
-import io.github.mxmilkiib.materialistic.data.FeedbackClient;
-
-public class FeedbackActivity extends InjectableActivity {
-    @Inject FeedbackClient mFeedbackClient;
-
-    @Override
-    protected void injectSelf(ActivityComponent component) {
-        component.inject(this);
-    }
+public class FeedbackActivity extends ThemedActivity {
+    private static final String ISSUE_URL =
+            "https://github.com/mxmilkiib/material-hack/issues/new?title=%s&body=%s";
 
     @SuppressWarnings("ConstantConditions")
     @Override
@@ -71,44 +62,20 @@ public class FeedbackActivity extends InjectableActivity {
             if (title.length() == 0 || body.length() == 0) {
                 return;
             }
-            sendButton.setEnabled(false);
-            mFeedbackClient.send(title.getText().toString(), body.getText().toString(),
-                    new FeedbackCallback(this));
+            String bodyText = String.format("%s\n\nDevice: %s %s, SDK: %s, app version: %s",
+                    body.getText().toString(),
+                    Build.MANUFACTURER,
+                    Build.MODEL,
+                    Build.VERSION.SDK_INT,
+                    BuildConfig.VERSION_CODE);
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(String.format(ISSUE_URL,
+                    Uri.encode(title.getText().toString()), Uri.encode(bodyText)))));
+            finish();
         });
     }
 
     @Override
     protected boolean isDialogTheme() {
         return true;
-    }
-
-    @Synthetic
-    void onFeedbackSent(boolean success) {
-        Toast.makeText(this,
-                success ? R.string.feedback_sent : R.string.feedback_failed,
-                Toast.LENGTH_SHORT)
-                .show();
-        if (success) {
-            finish();
-        } else {
-            //noinspection ConstantConditions
-            findViewById(R.id.feedback_button).setEnabled(true);
-        }
-    }
-
-    static class FeedbackCallback implements FeedbackClient.Callback {
-        private final WeakReference<FeedbackActivity> mFeedbackActivity;
-
-        @Synthetic
-        FeedbackCallback(FeedbackActivity drawerActivity) {
-            mFeedbackActivity = new WeakReference<>(drawerActivity);
-        }
-
-        @Override
-        public void onSent(boolean success) {
-            if (mFeedbackActivity.get() != null && !mFeedbackActivity.get().isActivityDestroyed()) {
-                mFeedbackActivity.get().onFeedbackSent(success);
-            }
-        }
     }
 }
