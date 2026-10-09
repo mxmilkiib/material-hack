@@ -27,14 +27,16 @@
             android:id="@+id/icon_background"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:scaleType="fitXY" />
+            android:scaleType="fitXY"
+            android:importantForAccessibility="no" />
 
         <ImageView
             android:id="@+id/icon_foreground"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:scaleType="fitCenter"
-            android:padding="4dp" />
+            android:padding="4dp"
+            android:importantForAccessibility="no" />
 
         <View
             android:id="@+id/icon_selected_dot"

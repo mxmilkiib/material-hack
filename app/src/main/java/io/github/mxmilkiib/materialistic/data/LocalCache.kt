@@ -17,12 +17,10 @@
 
 package io.github.mxmilkiib.materialistic.data
 
-import androidx.annotation.Nullable
 import androidx.annotation.WorkerThread
 
 @WorkerThread
 interface LocalCache {
-  @Nullable
   fun getReadability(itemId: String?): String?
 
   fun putReadability(itemId: String?, content: String?)

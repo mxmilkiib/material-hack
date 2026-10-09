@@ -17,9 +17,11 @@
 
 package io.github.mxmilkiib.materialistic.data
 
+import android.Manifest
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.database.CursorWrapper
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -28,6 +30,7 @@ import androidx.annotation.AnyThread
 import androidx.annotation.WorkerThread
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import io.github.mxmilkiib.materialistic.BuildConfig
 import io.github.mxmilkiib.materialistic.DataModule
 import io.github.mxmilkiib.materialistic.FavoriteActivity
@@ -230,6 +233,9 @@ class FavoriteManager @Inject constructor(
   }
 
   private fun notifyExportStart(context: Context) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED) return
     NotificationManagerCompat.from(context)
       .notify(
         notificationId, createNotificationBuilder(context)
@@ -249,6 +255,9 @@ class FavoriteManager @Inject constructor(
 
   private fun notifyExportDone(context: Context, uri: Uri?) {
     val manager = NotificationManagerCompat.from(context)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED) return
     with(manager) {
       cancel(notificationId)
       if (uri == null || uri == Uri.EMPTY) return

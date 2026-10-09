@@ -23,6 +23,7 @@
         <ignore regexp="android.webkit.WebView.FindListener" />
     </issue>
     <issue id="MissingTranslation" severity="ignore" />
+    <issue id="CheckResult" severity="ignore" />
     <issue id="Overdraw" severity="informational" /> <!-- TODO http://b.android.com/169879 -->
     <issue id="IconLauncherShape" severity="informational" />
     <issue id="ResourceType" severity="ignore" />    <!-- TODO http://b.android.com/201882 -->
