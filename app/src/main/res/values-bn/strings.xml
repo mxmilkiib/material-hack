@@ -140,11 +140,11 @@
     <string name="clear_search_history_confirm">অনুসন্ধান ইতিহাস মুছুন?</string>
     <string name="undo">পূর্বাবস্থায় ফিরুন</string>
     <plurals name="score">
+        <item quantity="one">%1$sp</item>
         <item quantity="other">%1$sp</item>
     </plurals>
     <string name="comments">মন্তব্য</string>
     <plurals name="comments_count">
-        <item quantity="zero">%1$s মন্তব্য</item>
         <item quantity="one">%1$s মন্তব্য</item>
         <item quantity="other">%1$s মন্তব্য</item>
     </plurals>
@@ -173,13 +173,11 @@
     <string name="popular_range_past_month">গত মাস</string>
     <string name="popular_range_past_year">গত বছর</string>
     <plurals name="new_stories_count">
-        <item quantity="zero">%1$s নতুন গল্প</item>
         <item quantity="one">%1$s নতুন গল্প</item>
         <item quantity="other">%1$s নতুন গল্প</item>
     </plurals>
     <string name="show_me">দেখান</string>
     <plurals name="showing_new_stories">
-        <item quantity="zero">%1$s নতুন গল্প দেখাচ্ছে</item>
         <item quantity="one">%1$s নতুন গল্প দেখাচ্ছে</item>
         <item quantity="other">%1$s নতুন গল্প দেখাচ্ছে</item>
     </plurals>
@@ -296,7 +294,6 @@
     <string name="title_activity_user">আমার প্রোফাইল</string>
     <string name="user_info">তৈরি: %1$s</string>
     <plurals name="submissions_count">
-        <item quantity="zero">%1$s জমা</item>
         <item quantity="one">%1$s জমা</item>
         <item quantity="other">%1$s জমা</item>
     </plurals>

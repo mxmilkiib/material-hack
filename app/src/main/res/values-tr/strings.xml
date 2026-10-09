@@ -140,11 +140,11 @@
     <string name="clear_search_history_confirm">Arama geçmişini temizle?</string>
     <string name="undo">Geri al</string>
     <plurals name="score">
+        <item quantity="one">%1$sp</item>
         <item quantity="other">%1$sp</item>
     </plurals>
     <string name="comments">Yorumlar</string>
     <plurals name="comments_count">
-        <item quantity="zero">%1$s Yorum</item>
         <item quantity="one">%1$s Yorum</item>
         <item quantity="other">%1$s Yorum</item>
     </plurals>
@@ -173,13 +173,11 @@
     <string name="popular_range_past_month">Geçen ay</string>
     <string name="popular_range_past_year">Geçen yıl</string>
     <plurals name="new_stories_count">
-        <item quantity="zero">%1$s yeni hikaye</item>
         <item quantity="one">%1$s yeni hikaye</item>
         <item quantity="other">%1$s yeni hikaye</item>
     </plurals>
     <string name="show_me">Göster</string>
     <plurals name="showing_new_stories">
-        <item quantity="zero">%1$s yeni hikaye gösteriliyor</item>
         <item quantity="one">%1$s yeni hikaye gösteriliyor</item>
         <item quantity="other">%1$s yeni hikaye gösteriliyor</item>
     </plurals>
@@ -296,7 +294,6 @@
     <string name="title_activity_user">Profilim</string>
     <string name="user_info">Oluşturuldu: %1$s</string>
     <plurals name="submissions_count">
-        <item quantity="zero">%1$s gönderi</item>
         <item quantity="one">%1$s gönderi</item>
         <item quantity="other">%1$s gönderi</item>
     </plurals>

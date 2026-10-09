@@ -174,7 +174,41 @@
     <string name="password_hint">Contraseña</string>
     <string name="login">Inicio de sesión</string>
     <string name="title_activity_login">Inicio de sesión en Hacker News</string>
-    <string name="application_info_text">"         <![CDATA[             <p>Version: %1$s (%2$d)</p>             <p>Ésta es una aplicación de código abierto disponible en <a href="https://github.com/mxmilkiib/material-hack">github.com/mxmilkiib/material-hack</a></p>         ]]>     "</string>
+    <string name="application_info_text">
+        <![CDATA[
+            <b>Versión</b> %1$s<br>
+            <b>Build</b> %2$d &#8226; <a href="https://github.com/mxmilkiib/material-hack/commit/%5$s">%5$s</a><br>
+            <b>Compilado</b> %3$s (%4$s)<br><br>
+            <b>Material Hack</b> es un fork de Materialistic por Ha Duy Trung.<br><br>
+            <b>Cambios:</b><br>
+            &nbsp;&nbsp;&nbsp;&#8226;&nbsp; Cadena de herramientas modernizada<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Gradle 8<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; AGP 8.5<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Kotlin 1.9<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; targetSdk 34<br>
+            &nbsp;&nbsp;&nbsp;&#8226;&nbsp; Nuevos temas<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Violet<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Ocean<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Rose<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Monokai<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Nord<br>
+            &nbsp;&nbsp;&nbsp;&#8226;&nbsp; Modo de lista compacto con fuentes más pequeñas y espaciado ajustado<br>
+            &nbsp;&nbsp;&nbsp;&#8226;&nbsp; Nuevas fuentes<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Hack Nerd Font<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Inter<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; JetBrains Mono<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Fira Code<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Terminus<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Fixedsys<br>
+            &nbsp;&nbsp;&nbsp;&#8226;&nbsp; Cajón de navegación aplanado, todas las secciones en la raíz<br>
+            &nbsp;&nbsp;&nbsp;&#8226;&nbsp; Espaciado más ajustado en toda la app<br>
+            &nbsp;&nbsp;&nbsp;&#8226;&nbsp; Brillo de overscroll transparente<br>
+            &nbsp;&nbsp;&nbsp;&#8226;&nbsp; Instalación de depuración junto a la versión release<br>
+            <br>
+            Fork: <a href="https://github.com/mxmilkiib/material-hack">mxmilkiib/material-hack</a><br>
+            Original: <a href="https://github.com/hidroh/materialistic">hidroh/materialistic</a>
+        ]]>
+    </string>
     <string name="username_required">El nombre de usuario es obligatorio</string>
     <string name="password_required">La contraseña es obligatoria</string>
     <string name="login_failed">Inicio de sesión/registro fallido. Por favor, inténtalo de nuevo.</string>
@@ -278,20 +312,18 @@
     <string name="pref_list_compact_title">Espaciado compacto de lista</string>
     <string name="pref_list_compact_summary">Filas más apretadas y una columna de puntuación más estrecha para títulos más anchos</string>
     <plurals name="comments_count">
-        <item quantity="zero">%1$s Comentario</item>
         <item quantity="one">%1$s Comentario</item>
         <item quantity="other">%1$s Comentarios</item>
     </plurals>
     <plurals name="new_stories_count">
-        <item quantity="zero">%1$s historia nueva</item>
         <item quantity="one">%1$s historia nueva</item>
         <item quantity="other">%1$s historias nuevas</item>
     </plurals>
     <plurals name="score">
+        <item quantity="one">%1$sp</item>
         <item quantity="other">%1$sp</item>
     </plurals>
     <plurals name="showing_new_stories">
-        <item quantity="zero">Mostrando %1$s historia nueva</item>
         <item quantity="one">Mostrando %1$s historia nueva</item>
         <item quantity="other">Mostrando %1$s historias nuevas</item>
     </plurals>

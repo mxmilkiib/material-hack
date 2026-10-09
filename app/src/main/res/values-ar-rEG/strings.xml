@@ -140,13 +140,21 @@
     <string name="clear_search_history_confirm">مسح تاريخ البحث؟</string>
     <string name="undo">تراجع</string>
     <plurals name="score">
+        <item quantity="zero">%1$sp</item>
+        <item quantity="one">%1$sp</item>
+        <item quantity="two">%1$sp</item>
+        <item quantity="few">%1$sp</item>
+        <item quantity="many">%1$sp</item>
         <item quantity="other">%1$sp</item>
     </plurals>
     <string name="comments">التعليقات</string>
     <plurals name="comments_count">
-        <item quantity="zero">%1$s تعليق</item>
+        <item quantity="zero">%1$s تعليقات</item>
         <item quantity="one">%1$s تعليق</item>
-        <item quantity="other">%1$s تعليقات</item>
+        <item quantity="two">%1$s تعليقان</item>
+        <item quantity="few">%1$s تعليقات</item>
+        <item quantity="many">%1$s تعليقًا</item>
+        <item quantity="other">%1$s تعليق</item>
     </plurals>
     <string name="article">مقال</string>
     <string name="reset_settings">إعادة تعيين كل الإعدادات</string>
@@ -173,15 +181,21 @@
     <string name="popular_range_past_month">الشهر اللي فات</string>
     <string name="popular_range_past_year">السنة اللي فاتت</string>
     <plurals name="new_stories_count">
-        <item quantity="zero">%1$s قصة جديدة</item>
+        <item quantity="zero">%1$s قصص جديدة</item>
         <item quantity="one">%1$s قصة جديدة</item>
-        <item quantity="other">%1$s قصص جديدة</item>
+        <item quantity="two">%1$s قصتان جديدتان</item>
+        <item quantity="few">%1$s قصص جديدة</item>
+        <item quantity="many">%1$s قصة جديدة</item>
+        <item quantity="other">%1$s قصة جديدة</item>
     </plurals>
     <string name="show_me">أظهر</string>
     <plurals name="showing_new_stories">
-        <item quantity="zero">بيظهر %1$s قصة جديدة</item>
+        <item quantity="zero">بيظهر %1$s قصص جديدة</item>
         <item quantity="one">بيظهر %1$s قصة جديدة</item>
-        <item quantity="other">بيظهر %1$s قصص جديدة</item>
+        <item quantity="two">بيظهر %1$s قصتان جديدتان</item>
+        <item quantity="few">بيظهر %1$s قصص جديدة</item>
+        <item quantity="many">بيظهر %1$s قصة جديدة</item>
+        <item quantity="other">بيظهر %1$s قصة جديدة</item>
     </plurals>
     <string name="show_all">أعرض الكل</string>
     <string name="whats_this">إيه ده؟</string>
@@ -296,9 +310,12 @@
     <string name="title_activity_user">بروفايلي</string>
     <string name="user_info">أنشئ: %1$s</string>
     <plurals name="submissions_count">
-        <item quantity="zero">%1$s إرسال</item>
+        <item quantity="zero">%1$s إرسالات</item>
         <item quantity="one">%1$s إرسال</item>
-        <item quantity="other">%1$s إرسالات</item>
+        <item quantity="two">%1$s إرسالان</item>
+        <item quantity="few">%1$s إرسالات</item>
+        <item quantity="many">%1$s إرسالًا</item>
+        <item quantity="other">%1$s إرسال</item>
     </plurals>
     <string name="view_story">شوف القصة</string>
     <string name="user_failed">مقدرتش تحميل المستخدم. حاول تاني.</string>

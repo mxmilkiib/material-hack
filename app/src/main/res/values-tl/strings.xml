@@ -140,11 +140,11 @@
     <string name="clear_search_history_confirm">Alisin ang search history?</string>
     <string name="undo">I-undo</string>
     <plurals name="score">
+        <item quantity="one">%1$sp</item>
         <item quantity="other">%1$sp</item>
     </plurals>
     <string name="comments">Mga Komento</string>
     <plurals name="comments_count">
-        <item quantity="zero">%1$s Komento</item>
         <item quantity="one">%1$s Komento</item>
         <item quantity="other">%1$s mga Komento</item>
     </plurals>
@@ -173,13 +173,11 @@
     <string name="popular_range_past_month">Nakaraang buwan</string>
     <string name="popular_range_past_year">Nakaraang taon</string>
     <plurals name="new_stories_count">
-        <item quantity="zero">%1$s bagong kwento</item>
         <item quantity="one">%1$s bagong kwento</item>
         <item quantity="other">%1$s mga bagong kwento</item>
     </plurals>
     <string name="show_me">Ipakita</string>
     <plurals name="showing_new_stories">
-        <item quantity="zero">Nagpapakita ng %1$s bagong kwento</item>
         <item quantity="one">Nagpapakita ng %1$s bagong kwento</item>
         <item quantity="other">Nagpapakita ng %1$s mga bagong kwento</item>
     </plurals>
@@ -296,7 +294,6 @@
     <string name="title_activity_user">Aking Profile</string>
     <string name="user_info">Nilikha: %1$s</string>
     <plurals name="submissions_count">
-        <item quantity="zero">%1$s submission</item>
         <item quantity="one">%1$s submission</item>
         <item quantity="other">%1$s mga submission</item>
     </plurals>

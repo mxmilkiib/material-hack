@@ -140,11 +140,11 @@
     <string name="clear_search_history_confirm">Limpar histórico de pesquisa?</string>
     <string name="undo">Desfazer</string>
     <plurals name="score">
+        <item quantity="one">%1$sp</item>
         <item quantity="other">%1$sp</item>
     </plurals>
     <string name="comments">Comentários</string>
     <plurals name="comments_count">
-        <item quantity="zero">%1$s Comentário</item>
         <item quantity="one">%1$s Comentário</item>
         <item quantity="other">%1$s Comentários</item>
     </plurals>
@@ -173,13 +173,11 @@
     <string name="popular_range_past_month">Mês passado</string>
     <string name="popular_range_past_year">Ano passado</string>
     <plurals name="new_stories_count">
-        <item quantity="zero">%1$s história nova</item>
         <item quantity="one">%1$s história nova</item>
         <item quantity="other">%1$s histórias novas</item>
     </plurals>
     <string name="show_me">Mostrar</string>
     <plurals name="showing_new_stories">
-        <item quantity="zero">Mostrando %1$s história nova</item>
         <item quantity="one">Mostrando %1$s história nova</item>
         <item quantity="other">Mostrando %1$s histórias novas</item>
     </plurals>
@@ -296,7 +294,6 @@
     <string name="title_activity_user">Meu Perfil</string>
     <string name="user_info">Criado: %1$s</string>
     <plurals name="submissions_count">
-        <item quantity="zero">%1$s envio</item>
         <item quantity="one">%1$s envio</item>
         <item quantity="other">%1$s envios</item>
     </plurals>

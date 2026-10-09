@@ -140,11 +140,11 @@
     <string name="clear_search_history_confirm">தேடல் வரலாற்றை அழிக்கவா?</string>
     <string name="undo">செயல்தவிர்ப்பு</string>
     <plurals name="score">
+        <item quantity="one">%1$sp</item>
         <item quantity="other">%1$sp</item>
     </plurals>
     <string name="comments">கருத்துகள்</string>
     <plurals name="comments_count">
-        <item quantity="zero">%1$s கருத்து</item>
         <item quantity="one">%1$s கருத்து</item>
         <item quantity="other">%1$s கருத்துகள்</item>
     </plurals>
@@ -173,13 +173,11 @@
     <string name="popular_range_past_month">கடந்த மாதம்</string>
     <string name="popular_range_past_year">கடந்த ஆண்டு</string>
     <plurals name="new_stories_count">
-        <item quantity="zero">%1$s புதிய கதை</item>
         <item quantity="one">%1$s புதிய கதை</item>
         <item quantity="other">%1$s புதிய கதைகள்</item>
     </plurals>
     <string name="show_me">காட்டு</string>
     <plurals name="showing_new_stories">
-        <item quantity="zero">%1$s புதிய கதையைக் காட்டுகிறது</item>
         <item quantity="one">%1$s புதிய கதையைக் காட்டுகிறது</item>
         <item quantity="other">%1$s புதிய கதைகளைக் காட்டுகிறது</item>
     </plurals>
@@ -296,7 +294,6 @@
     <string name="title_activity_user">என் சுயவிவரம்</string>
     <string name="user_info">உருவாக்கப்பட்டது: %1$s</string>
     <plurals name="submissions_count">
-        <item quantity="zero">%1$s சமர்ப்பு</item>
         <item quantity="one">%1$s சமர்ப்பு</item>
         <item quantity="other">%1$s சமர்ப்புகள்</item>
     </plurals>

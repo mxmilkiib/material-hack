@@ -140,11 +140,11 @@
     <string name="clear_search_history_confirm">Effacer l\'historique de recherche ?</string>
     <string name="undo">Annuler</string>
     <plurals name="score">
+        <item quantity="one">%1$sp</item>
         <item quantity="other">%1$sp</item>
     </plurals>
     <string name="comments">Commentaires</string>
     <plurals name="comments_count">
-        <item quantity="zero">%1$s Commentaire</item>
         <item quantity="one">%1$s Commentaire</item>
         <item quantity="other">%1$s Commentaires</item>
     </plurals>
@@ -173,13 +173,11 @@
     <string name="popular_range_past_month">Mois passé</string>
     <string name="popular_range_past_year">Année passée</string>
     <plurals name="new_stories_count">
-        <item quantity="zero">%1$s nouvelle histoire</item>
         <item quantity="one">%1$s nouvelle histoire</item>
         <item quantity="other">%1$s nouvelles histoires</item>
     </plurals>
     <string name="show_me">Montrer</string>
     <plurals name="showing_new_stories">
-        <item quantity="zero">Affichage de %1$s nouvelle histoire</item>
         <item quantity="one">Affichage de %1$s nouvelle histoire</item>
         <item quantity="other">Affichage de %1$s nouvelles histoires</item>
     </plurals>
@@ -296,7 +294,6 @@
     <string name="title_activity_user">Mon Profil</string>
     <string name="user_info">Créé : %1$s</string>
     <plurals name="submissions_count">
-        <item quantity="zero">%1$s soumission</item>
         <item quantity="one">%1$s soumission</item>
         <item quantity="other">%1$s soumissions</item>
     </plurals>

@@ -144,8 +144,6 @@
     </plurals>
     <string name="comments">댓글</string>
     <plurals name="comments_count">
-        <item quantity="zero">%1$s 댓글</item>
-        <item quantity="one">%1$s 댓글</item>
         <item quantity="other">%1$s 댓글</item>
     </plurals>
     <string name="article">기사</string>
@@ -173,14 +171,10 @@
     <string name="popular_range_past_month">지난 달</string>
     <string name="popular_range_past_year">지난 해</string>
     <plurals name="new_stories_count">
-        <item quantity="zero">%1$s 새 스토리</item>
-        <item quantity="one">%1$s 새 스토리</item>
         <item quantity="other">%1$s 새 스토리</item>
     </plurals>
     <string name="show_me">보여줘</string>
     <plurals name="showing_new_stories">
-        <item quantity="zero">%1$s 새 스토리 표시 중</item>
-        <item quantity="one">%1$s 새 스토리 표시 중</item>
         <item quantity="other">%1$s 새 스토리 표시 중</item>
     </plurals>
     <string name="show_all">모두 표시</string>
@@ -296,8 +290,6 @@
     <string name="title_activity_user">내 프로필</string>
     <string name="user_info">생성: %1$s</string>
     <plurals name="submissions_count">
-        <item quantity="zero">%1$s 제출</item>
-        <item quantity="one">%1$s 제출</item>
         <item quantity="other">%1$s 제출</item>
     </plurals>
     <string name="view_story">스토리 보기</string>

@@ -140,11 +140,11 @@
     <string name="clear_search_history_confirm">Rensa sökhistorik?</string>
     <string name="undo">Ångra</string>
     <plurals name="score">
+        <item quantity="one">%1$sp</item>
         <item quantity="other">%1$sp</item>
     </plurals>
     <string name="comments">Kommentarer</string>
     <plurals name="comments_count">
-        <item quantity="zero">%1$s Kommentar</item>
         <item quantity="one">%1$s Kommentar</item>
         <item quantity="other">%1$s Kommentarer</item>
     </plurals>
@@ -173,13 +173,11 @@
     <string name="popular_range_past_month">Senaste månaden</string>
     <string name="popular_range_past_year">Senaste året</string>
     <plurals name="new_stories_count">
-        <item quantity="zero">%1$s ny historia</item>
         <item quantity="one">%1$s ny historia</item>
         <item quantity="other">%1$s nya historier</item>
     </plurals>
     <string name="show_me">Visa</string>
     <plurals name="showing_new_stories">
-        <item quantity="zero">Visar %1$s ny historia</item>
         <item quantity="one">Visar %1$s ny historia</item>
         <item quantity="other">Visar %1$s nya historier</item>
     </plurals>
@@ -296,7 +294,6 @@
     <string name="title_activity_user">Min Profil</string>
     <string name="user_info">Skapad: %1$s</string>
     <plurals name="submissions_count">
-        <item quantity="zero">%1$s inlägg</item>
         <item quantity="one">%1$s inlägg</item>
         <item quantity="other">%1$s inlägg</item>
     </plurals>

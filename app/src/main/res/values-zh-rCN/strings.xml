@@ -35,8 +35,37 @@
     <string name="application_info_title">应用详情</string>
     <string name="application_info_text">
         <![CDATA[
-            <p>版本: %1$s (%2$d)</p>
-            <p>本应用开源，源代码托管在 <a href="https://github.com/mxmilkiib/material-hack">github.com/mxmilkiib/material-hack</a></p>
+            <b>版本</b> %1$s<br>
+            <b>构建号</b> %2$d &#8226; <a href="https://github.com/mxmilkiib/material-hack/commit/%5$s">%5$s</a><br>
+            <b>构建时间</b> %3$s (%4$s)<br><br>
+            <b>Material Hack</b> 是 Ha Duy Trung 的 Materialistic 的分支。<br><br>
+            <b>变更：</b><br>
+            &nbsp;&nbsp;&nbsp;&#8226;&nbsp; 现代化构建工具链<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Gradle 8<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; AGP 8.5<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Kotlin 1.9<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; targetSdk 34<br>
+            &nbsp;&nbsp;&nbsp;&#8226;&nbsp; 新主题<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Violet<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Ocean<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Rose<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Monokai<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Nord<br>
+            &nbsp;&nbsp;&nbsp;&#8226;&nbsp; 紧凑列表模式，更小的字体和更紧的间距<br>
+            &nbsp;&nbsp;&nbsp;&#8226;&nbsp; 新字体<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Hack Nerd Font<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Inter<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; JetBrains Mono<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Fira Code<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Terminus<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8226;&nbsp; Fixedsys<br>
+            &nbsp;&nbsp;&nbsp;&#8226;&nbsp; 导航抽屉扁平化，所有版块位于根目录<br>
+            &nbsp;&nbsp;&nbsp;&#8226;&nbsp; 全局间距更紧凑<br>
+            &nbsp;&nbsp;&nbsp;&#8226;&nbsp; 透明边缘滚动光晕<br>
+            &nbsp;&nbsp;&nbsp;&#8226;&nbsp; 支持调试版与正式版共存安装<br>
+            <br>
+            Fork：<a href="https://github.com/mxmilkiib/material-hack">mxmilkiib/material-hack</a><br>
+            原项目：<a href="https://github.com/hidroh/materialistic">hidroh/materialistic</a>
         ]]>
     </string>
     <string name="libraries_title">库 &amp; 资源</string>

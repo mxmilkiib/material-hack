@@ -140,11 +140,11 @@
     <string name="clear_search_history_confirm">تلاش کی تاریخ صاف کریں؟</string>
     <string name="undo">واپس</string>
     <plurals name="score">
+        <item quantity="one">%1$sp</item>
         <item quantity="other">%1$sp</item>
     </plurals>
     <string name="comments">تبصرے</string>
     <plurals name="comments_count">
-        <item quantity="zero">%1$s تبصرہ</item>
         <item quantity="one">%1$s تبصرہ</item>
         <item quantity="other">%1$s تبصرے</item>
     </plurals>
@@ -173,13 +173,11 @@
     <string name="popular_range_past_month">پچھلے مہینے</string>
     <string name="popular_range_past_year">پچھلے سال</string>
     <plurals name="new_stories_count">
-        <item quantity="zero">%1$s نئی کہانی</item>
         <item quantity="one">%1$s نئی کہانی</item>
         <item quantity="other">%1$s نئی کہانیاں</item>
     </plurals>
     <string name="show_me">دکھائیں</string>
     <plurals name="showing_new_stories">
-        <item quantity="zero">%1$s نئی کہانی دکھا رہا ہے</item>
         <item quantity="one">%1$s نئی کہانی دکھا رہا ہے</item>
         <item quantity="other">%1$s نئی کہانیاں دکھا رہا ہے</item>
     </plurals>
@@ -296,7 +294,6 @@
     <string name="title_activity_user">میرا پروفائل</string>
     <string name="user_info">بنایا گیا: %1$s</string>
     <plurals name="submissions_count">
-        <item quantity="zero">%1$s جمع</item>
         <item quantity="one">%1$s جمع</item>
         <item quantity="other">%1$s جمع</item>
     </plurals>

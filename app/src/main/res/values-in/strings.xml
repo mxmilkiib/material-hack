@@ -66,7 +66,6 @@
     <string name="search">Cari</string>
     <string name="hint_search_saved_stories">Cari cerita yang disimpan</string>
     <string name="no_stories_search">Tidak dapat menemukan yang Anda cari</string>
-    <string name="display">Tampilan</string>
     <string name="pref_external_title">Gunakan browser eksternal</string>
     <string name="pref_external_summary">Baca artikel di browser eksternal</string>
     <string name="pref_color_code_title">Kode warna</string>
@@ -90,8 +89,6 @@
     <string name="pref_search_sort_title">Urutkan berdasarkan</string>
     <string name="pref_search_sort_value_recent">terbaru</string>
     <string name="pref_search_sort_value_default">default</string>
-    <string name="pref_text_size_title">Ukuran teks</string>
-    <string name="pref_font_title">Font</string>
     <string name="pref_comment_display_title">Thread</string>
     <string name="pref_max_lines_title">Komentar panjang</string>
     <string name="pref_multi_window_title">Mode multi-jendela</string>
@@ -117,7 +114,6 @@
     <string name="pref_volume_summary">Gulir ke atas/bawah dengan tombol volume</string>
     <string name="pref_ad_block_title">Blokir iklan</string>
     <string name="pref_ad_block_summary">Aktifkan pemblokir iklan sederhana untuk browser internal</string>
-    <string name="pref_line_height_title">Jarak baris</string>
     <string name="pref_list_item_view_title">Tampilkan sebagai kartu</string>
     <string name="pref_list_compact_title">Spasi daftar kompak</string>
     <string name="pref_list_compact_summary">Baris lebih rapat dan kolom skor lebih sempit untuk judul lebih lebar</string>
@@ -148,8 +144,6 @@
     </plurals>
     <string name="comments">Komentar</string>
     <plurals name="comments_count">
-        <item quantity="zero">%1$s Komentar</item>
-        <item quantity="one">%1$s Komentar</item>
         <item quantity="other">%1$s Komentar</item>
     </plurals>
     <string name="article">Artikel</string>
@@ -177,14 +171,10 @@
     <string name="popular_range_past_month">Bulan lalu</string>
     <string name="popular_range_past_year">Tahun lalu</string>
     <plurals name="new_stories_count">
-        <item quantity="zero">%1$s cerita baru</item>
-        <item quantity="one">%1$s cerita baru</item>
         <item quantity="other">%1$s cerita baru</item>
     </plurals>
     <string name="show_me">Tampilkan</string>
     <plurals name="showing_new_stories">
-        <item quantity="zero">Menampilkan %1$s cerita baru</item>
-        <item quantity="one">Menampilkan %1$s cerita baru</item>
         <item quantity="other">Menampilkan %1$s cerita baru</item>
     </plurals>
     <string name="show_all">Tampilkan semua</string>
@@ -300,8 +290,6 @@
     <string name="title_activity_user">Profil Saya</string>
     <string name="user_info">Dibuat: %1$s</string>
     <plurals name="submissions_count">
-        <item quantity="zero">%1$s pengiriman</item>
-        <item quantity="one">%1$s pengiriman</item>
         <item quantity="other">%1$s pengiriman</item>
     </plurals>
     <string name="view_story">Lihat cerita</string>
@@ -315,7 +303,6 @@
     <string name="offline">Offline</string>
     <string name="offline_notice">Anda saat ini offline</string>
     <string name="download_in_progress">Unduhan sedang berlangsung</string>
-    <string name="love_it">Saya suka ini!</string>
     <string name="display_options">Opsi tampilan</string>
     <string name="pull_up_hint">Tarik ke atas untuk lebih</string>
     <string name="find_in_page">Cari di halaman</string>
@@ -340,8 +327,6 @@
     <string name="save_draft">Simpan draf</string>
     <string name="discard_draft">Buang draf</string>
     <string name="clear_drafts">Hapus semua draf</string>
-    <string name="more_sections">Bagian lainnya</string>
-    <string name="list">Daftar</string>
     <string name="delete">Hapus</string>
     <string name="full_text">Teks penuh</string>
     <string name="empty_text">[Cerita ini tidak memiliki konten]</string>

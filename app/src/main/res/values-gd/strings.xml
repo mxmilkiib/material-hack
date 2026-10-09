@@ -140,13 +140,17 @@
     <string name="clear_search_history_confirm">Falamhaich eachdraidh luirg?</string>
     <string name="undo">Neo-dhèan</string>
     <plurals name="score">
+        <item quantity="one">%1$sp</item>
+        <item quantity="two">%1$sp</item>
+        <item quantity="few">%1$sp</item>
         <item quantity="other">%1$sp</item>
     </plurals>
     <string name="comments">Beachdan</string>
     <plurals name="comments_count">
-        <item quantity="zero">%1$s beachd</item>
-        <item quantity="one">%1$s beachd</item>
-        <item quantity="other">%1$s beachdan</item>
+        <item quantity="one">%1$s bheachd</item>
+        <item quantity="two">%1$s bheachd</item>
+        <item quantity="few">%1$s beachdan</item>
+        <item quantity="other">%1$s beachd</item>
     </plurals>
     <string name="article">Artaigeal</string>
     <string name="reset_settings">Ath-shuidhich a h-uile roghainn</string>
@@ -173,15 +177,17 @@
     <string name="popular_range_past_month">Am mìos seo chaidh</string>
     <string name="popular_range_past_year">Am bliadhna seo chaidh</string>
     <plurals name="new_stories_count">
-        <item quantity="zero">%1$s sgeulachd ùr</item>
         <item quantity="one">%1$s sgeulachd ùr</item>
-        <item quantity="other">%1$s sgeulachdan ùra</item>
+        <item quantity="two">%1$s sgeulachd ùr</item>
+        <item quantity="few">%1$s sgeulachdan ùra</item>
+        <item quantity="other">%1$s sgeulachd ùr</item>
     </plurals>
     <string name="show_me">Seall dhomh</string>
     <plurals name="showing_new_stories">
-        <item quantity="zero">A\' sealltainn %1$s sgeulachd ùr</item>
         <item quantity="one">A\' sealltainn %1$s sgeulachd ùr</item>
-        <item quantity="other">A\' sealltainn %1$s sgeulachdan ùra</item>
+        <item quantity="two">A\' sealltainn %1$s sgeulachd ùr</item>
+        <item quantity="few">A\' sealltainn %1$s sgeulachdan ùra</item>
+        <item quantity="other">A\' sealltainn %1$s sgeulachd ùr</item>
     </plurals>
     <string name="show_all">Seall a h-uile</string>
     <string name="whats_this">Dè tha seo?</string>
@@ -296,9 +302,10 @@
     <string name="title_activity_user">Mo Phròifil</string>
     <string name="user_info">Air a chruthachadh: %1$s</string>
     <plurals name="submissions_count">
-        <item quantity="zero">%1$s cur</item>
-        <item quantity="one">%1$s cur</item>
-        <item quantity="other">%1$s curan</item>
+        <item quantity="one">%1$s chur</item>
+        <item quantity="two">%1$s chur</item>
+        <item quantity="few">%1$s curan</item>
+        <item quantity="other">%1$s cur</item>
     </plurals>
     <string name="view_story">Seall sgeulachd</string>
     <string name="user_failed">Cha ghabh cleachdaiche a luchdadh. Feuch ris a-rithist.</string>

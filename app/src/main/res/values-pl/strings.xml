@@ -140,13 +140,17 @@
     <string name="clear_search_history_confirm">Wyczyścić historię wyszukiwania?</string>
     <string name="undo">Cofnij</string>
     <plurals name="score">
+        <item quantity="one">%1$sp</item>
+        <item quantity="few">%1$sp</item>
+        <item quantity="many">%1$sp</item>
         <item quantity="other">%1$sp</item>
     </plurals>
     <string name="comments">Komentarze</string>
     <plurals name="comments_count">
-        <item quantity="zero">%1$s Komentarz</item>
         <item quantity="one">%1$s Komentarz</item>
-        <item quantity="other">%1$s Komentarze</item>
+        <item quantity="few">%1$s Komentarze</item>
+        <item quantity="many">%1$s Komentarzy</item>
+        <item quantity="other">%1$s Komentarzy</item>
     </plurals>
     <string name="article">Artykuł</string>
     <string name="reset_settings">Zresetuj wszystkie ustawienia</string>
@@ -173,15 +177,17 @@
     <string name="popular_range_past_month">Ostatni miesiąc</string>
     <string name="popular_range_past_year">Ostatni rok</string>
     <plurals name="new_stories_count">
-        <item quantity="zero">%1$s nowa historia</item>
         <item quantity="one">%1$s nowa historia</item>
-        <item quantity="other">%1$s nowe historie</item>
+        <item quantity="few">%1$s nowe historie</item>
+        <item quantity="many">%1$s nowych historii</item>
+        <item quantity="other">%1$s nowych historii</item>
     </plurals>
     <string name="show_me">Pokaż</string>
     <plurals name="showing_new_stories">
-        <item quantity="zero">Pokazuję %1$s nową historię</item>
         <item quantity="one">Pokazuję %1$s nową historię</item>
-        <item quantity="other">Pokazuję %1$s nowe historie</item>
+        <item quantity="few">Pokazuję %1$s nowe historie</item>
+        <item quantity="many">Pokazuję %1$s nowych historii</item>
+        <item quantity="other">Pokazuję %1$s nowych historii</item>
     </plurals>
     <string name="show_all">Pokaż wszystko</string>
     <string name="whats_this">Co to jest?</string>
@@ -296,9 +302,10 @@
     <string name="title_activity_user">Mój Profil</string>
     <string name="user_info">Utworzono: %1$s</string>
     <plurals name="submissions_count">
-        <item quantity="zero">%1$s zgłoszenie</item>
         <item quantity="one">%1$s zgłoszenie</item>
-        <item quantity="other">%1$s zgłoszenia</item>
+        <item quantity="few">%1$s zgłoszenia</item>
+        <item quantity="many">%1$s zgłoszeń</item>
+        <item quantity="other">%1$s zgłoszeń</item>
     </plurals>
     <string name="view_story">Wyświetl historię</string>
     <string name="user_failed">Nie udało się załadować użytkownika. Spróbuj ponownie.</string>

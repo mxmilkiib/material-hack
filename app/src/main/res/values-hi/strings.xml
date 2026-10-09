@@ -140,11 +140,11 @@
     <string name="clear_search_history_confirm">खोज इतिहास साफ़ करें?</string>
     <string name="undo">पूर्ववत करें</string>
     <plurals name="score">
+        <item quantity="one">%1$sp</item>
         <item quantity="other">%1$sp</item>
     </plurals>
     <string name="comments">टिप्पणियां</string>
     <plurals name="comments_count">
-        <item quantity="zero">%1$s टिप्पणी</item>
         <item quantity="one">%1$s टिप्पणी</item>
         <item quantity="other">%1$s टिप्पणियां</item>
     </plurals>
@@ -173,13 +173,11 @@
     <string name="popular_range_past_month">पिछला महीना</string>
     <string name="popular_range_past_year">पिछला वर्ष</string>
     <plurals name="new_stories_count">
-        <item quantity="zero">%1$s नई कहानी</item>
         <item quantity="one">%1$s नई कहानी</item>
         <item quantity="other">%1$s नई कहानियां</item>
     </plurals>
     <string name="show_me">दिखाएं</string>
     <plurals name="showing_new_stories">
-        <item quantity="zero">%1$s नई कहानी दिखा रहा है</item>
         <item quantity="one">%1$s नई कहानी दिखा रहा है</item>
         <item quantity="other">%1$s नई कहानियां दिखा रहा है</item>
     </plurals>
@@ -296,7 +294,6 @@
     <string name="title_activity_user">मेरी प्रोफ़ाइल</string>
     <string name="user_info">बनाया गया: %1$s</string>
     <plurals name="submissions_count">
-        <item quantity="zero">%1$s जमा</item>
         <item quantity="one">%1$s जमा</item>
         <item quantity="other">%1$s जमा</item>
     </plurals>

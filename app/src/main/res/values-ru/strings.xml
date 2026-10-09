@@ -140,13 +140,17 @@
     <string name="clear_search_history_confirm">Очистить историю поиска?</string>
     <string name="undo">Отменить</string>
     <plurals name="score">
+        <item quantity="one">%1$sp</item>
+        <item quantity="few">%1$sp</item>
+        <item quantity="many">%1$sp</item>
         <item quantity="other">%1$sp</item>
     </plurals>
     <string name="comments">Комментарии</string>
     <plurals name="comments_count">
-        <item quantity="zero">%1$s комментарий</item>
         <item quantity="one">%1$s комментарий</item>
-        <item quantity="other">%1$s комментариев</item>
+        <item quantity="few">%1$s комментария</item>
+        <item quantity="many">%1$s комментариев</item>
+        <item quantity="other">%1$s комментария</item>
     </plurals>
     <string name="article">Статья</string>
     <string name="reset_settings">Сбросить все настройки</string>
@@ -173,15 +177,17 @@
     <string name="popular_range_past_month">Прошлый месяц</string>
     <string name="popular_range_past_year">Прошлый год</string>
     <plurals name="new_stories_count">
-        <item quantity="zero">%1$s новая история</item>
         <item quantity="one">%1$s новая история</item>
-        <item quantity="other">%1$s новые истории</item>
+        <item quantity="few">%1$s новые истории</item>
+        <item quantity="many">%1$s новых историй</item>
+        <item quantity="other">%1$s новых историй</item>
     </plurals>
     <string name="show_me">Показать</string>
     <plurals name="showing_new_stories">
-        <item quantity="zero">Показываю %1$s новую историю</item>
         <item quantity="one">Показываю %1$s новую историю</item>
-        <item quantity="other">Показываю %1$s новые истории</item>
+        <item quantity="few">Показываю %1$s новые истории</item>
+        <item quantity="many">Показываю %1$s новых историй</item>
+        <item quantity="other">Показываю %1$s новых историй</item>
     </plurals>
     <string name="show_all">Показать все</string>
     <string name="whats_this">Что это?</string>
@@ -296,9 +302,10 @@
     <string name="title_activity_user">Мой профиль</string>
     <string name="user_info">Создано: %1$s</string>
     <plurals name="submissions_count">
-        <item quantity="zero">%1$s отправка</item>
         <item quantity="one">%1$s отправка</item>
-        <item quantity="other">%1$s отправок</item>
+        <item quantity="few">%1$s отправки</item>
+        <item quantity="many">%1$s отправок</item>
+        <item quantity="other">%1$s отправки</item>
     </plurals>
     <string name="view_story">Просмотреть историю</string>
     <string name="user_failed">Не удалось загрузить пользователя. Попробуйте снова.</string>

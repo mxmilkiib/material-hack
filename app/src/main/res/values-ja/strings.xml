@@ -144,8 +144,6 @@
     </plurals>
     <string name="comments">コメント</string>
     <plurals name="comments_count">
-        <item quantity="zero">%1$s コメント</item>
-        <item quantity="one">%1$s コメント</item>
         <item quantity="other">%1$s コメント</item>
     </plurals>
     <string name="article">記事</string>
@@ -173,14 +171,10 @@
     <string name="popular_range_past_month">先月</string>
     <string name="popular_range_past_year">去年</string>
     <plurals name="new_stories_count">
-        <item quantity="zero">%1$s 新しいストーリー</item>
-        <item quantity="one">%1$s 新しいストーリー</item>
         <item quantity="other">%1$s 新しいストーリー</item>
     </plurals>
     <string name="show_me">表示</string>
     <plurals name="showing_new_stories">
-        <item quantity="zero">%1$s 新しいストーリーを表示中</item>
-        <item quantity="one">%1$s 新しいストーリーを表示中</item>
         <item quantity="other">%1$s 新しいストーリーを表示中</item>
     </plurals>
     <string name="show_all">すべて表示</string>
@@ -296,8 +290,6 @@
     <string name="title_activity_user">マイプロフィール</string>
     <string name="user_info">作成: %1$s</string>
     <plurals name="submissions_count">
-        <item quantity="zero">%1$s 投稿</item>
-        <item quantity="one">%1$s 投稿</item>
         <item quantity="other">%1$s 投稿</item>
     </plurals>
     <string name="view_story">ストーリーを表示</string>
