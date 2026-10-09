@@ -12,8 +12,7 @@ android {
         versionCode 84
         versionName "4.1.2"
         buildConfigField "int", "LATEST_RELEASE", "84"
-        buildConfigField "String", "GITHUB_TOKEN", "\"\""
-        buildConfigField "String", "MERCURY_TOKEN", "\"\""
+        buildConfigField "String", "GITHUB_TOKEN", "\"" + (System.env.GITHUB_TOKEN ?: "") + "\""
         buildConfigField "long", "BUILD_TIME", System.currentTimeMillis() + "L"
         def gitCommit = "unknown"
         try {
@@ -25,7 +24,9 @@ android {
                 'proguard-square.pro',
                 'proguard-support.pro',
                 'proguard-rx.pro'
-        resConfigs 'en', 'zh-rCN', 'es'
+        resConfigs 'en', 'am', 'ar', 'ar-rEG', 'bn', 'de', 'es', 'fr', 'gd', 'hi',
+                'id', 'ja', 'jm', 'ko', 'la', 'pcm', 'pl', 'pnb', 'pt', 'ru', 'sco',
+                'sv', 'ta', 'tl', 'tr', 'ur', 'wuu', 'yue', 'zh-rCN'
     }
 
     buildFeatures {
