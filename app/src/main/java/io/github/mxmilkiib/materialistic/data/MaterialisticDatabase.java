@@ -7,6 +7,7 @@ import androidx.room.ColumnInfo;
 import androidx.room.Dao;
 import androidx.room.Database;
 import androidx.room.Entity;
+import androidx.room.Index;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.PrimaryKey;
@@ -30,7 +31,7 @@ import java.util.List;
                 MaterialisticDatabase.ReadStory.class,
                 MaterialisticDatabase.Readable.class
         },
-        version = 4,
+        version = 5,
         exportSchema = false)
 public abstract class MaterialisticDatabase extends RoomDatabase {
 
@@ -66,6 +67,17 @@ public abstract class MaterialisticDatabase extends RoomDatabase {
                 database.execSQL(DbConstants.SQL_INSERT_READABILITY_READABLE);
                 database.execSQL(DbConstants.SQL_DROP_READABILITY_TABLE);
             }
+        }, new Migration(4, 5) {
+            @Override
+            public void migrate(@NonNull SupportSQLiteDatabase database) {
+                database.execSQL(DbConstants.SQL_DEDUPE_SAVED_TABLE);
+                database.execSQL(DbConstants.SQL_DEDUPE_READ_TABLE);
+                database.execSQL(DbConstants.SQL_DEDUPE_READABLE_TABLE);
+
+                database.execSQL(DbConstants.SQL_CREATE_SAVED_ITEM_ID_INDEX);
+                database.execSQL(DbConstants.SQL_CREATE_READ_ITEM_ID_INDEX);
+                database.execSQL(DbConstants.SQL_CREATE_READABLE_ITEM_ID_INDEX);
+            }
         });
     }
 
@@ -97,7 +109,7 @@ public abstract class MaterialisticDatabase extends RoomDatabase {
         return MaterialisticDatabase.getBaseReadUri().buildUpon().appendPath(itemId).build();
     }
 
-    @Entity(tableName = "read")
+    @Entity(tableName = "read", indices = {@Index(value = "itemid", unique = true)})
     public static class ReadStory {
         @PrimaryKey(autoGenerate = true)
         @ColumnInfo(name = "_id")
@@ -144,7 +156,7 @@ public abstract class MaterialisticDatabase extends RoomDatabase {
         }
     }
 
-    @Entity
+    @Entity(tableName = "readable", indices = {@Index(value = "itemid", unique = true)})
     public static class Readable {
         @PrimaryKey(autoGenerate = true)
         @ColumnInfo(name = "_id")
@@ -204,7 +216,7 @@ public abstract class MaterialisticDatabase extends RoomDatabase {
         }
     }
 
-    @Entity(tableName = "saved")
+    @Entity(tableName = "saved", indices = {@Index(value = "itemid", unique = true)})
     public static class SavedStory {
         @PrimaryKey(autoGenerate = true)
         @ColumnInfo(name = "_id")
@@ -324,6 +336,21 @@ public abstract class MaterialisticDatabase extends RoomDatabase {
         static final String SQL_INSERT_FAVORITE_SAVED = "INSERT INTO saved SELECT * FROM favorite";
         static final String SQL_INSERT_VIEWED_READ = "INSERT INTO read SELECT * FROM viewed";
         static final String SQL_INSERT_READABILITY_READABLE = "INSERT INTO readable SELECT * FROM readability";
+        static final String SQL_DEDUPE_SAVED_TABLE =
+                "DELETE FROM saved WHERE itemid IS NOT NULL AND _id NOT IN " +
+                        "(SELECT MAX(_id) FROM saved WHERE itemid IS NOT NULL GROUP BY itemid)";
+        static final String SQL_DEDUPE_READ_TABLE =
+                "DELETE FROM read WHERE itemid IS NOT NULL AND _id NOT IN " +
+                        "(SELECT MAX(_id) FROM read WHERE itemid IS NOT NULL GROUP BY itemid)";
+        static final String SQL_DEDUPE_READABLE_TABLE =
+                "DELETE FROM readable WHERE itemid IS NOT NULL AND _id NOT IN " +
+                        "(SELECT MAX(_id) FROM readable WHERE itemid IS NOT NULL GROUP BY itemid)";
+        static final String SQL_CREATE_SAVED_ITEM_ID_INDEX =
+                "CREATE UNIQUE INDEX IF NOT EXISTS `index_saved_itemid` ON `saved` (`itemid`)";
+        static final String SQL_CREATE_READ_ITEM_ID_INDEX =
+                "CREATE UNIQUE INDEX IF NOT EXISTS `index_read_itemid` ON `read` (`itemid`)";
+        static final String SQL_CREATE_READABLE_ITEM_ID_INDEX =
+                "CREATE UNIQUE INDEX IF NOT EXISTS `index_readable_itemid` ON `readable` (`itemid`)";
         static final String SQL_DROP_FAVORITE_TABLE = "DROP TABLE IF EXISTS favorite";
         static final String SQL_DROP_VIEWED_TABLE = "DROP TABLE IF EXISTS viewed";
         static final String SQL_DROP_READABILITY_TABLE = "DROP TABLE IF EXISTS readability";
