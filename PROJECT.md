@@ -664,3 +664,122 @@ These settings are read by view constructors/adapters rather than through a decl
 
 [AppIconUtils](app/src/main/java/io/github/mxmilkiib/materialistic/AppIconUtils.java) toggles the default launcher component and seven activity aliases using `PackageManager.setComponentEnabledSetting`. The available colors are orange/default, purple, green, blue, red, teal, pink, and indigo. Icon preference changes mutate package component state rather than swapping resources dynamically. The alias class names are hardcoded to the source namespace rather than derived from it, but this is not a `.debug` mismatch: the merged debug manifest still uses those same component class names even though the runtime application package gains the `.debug` suffix. `ComponentName(runtimePackage, namespaceClassName)` therefore still matches the manifest. The fragility is duplication if the namespace is ever renamed, not the current debug suffix.
 
+## 13. Widgets and platform integration
+
+### 13.1 Home-screen widget
+
+The widget stack lives in `appwidget` and consists of:
+
+- [WidgetProvider](app/src/main/java/io/github/mxmilkiib/materialistic/appwidget/WidgetProvider.java)
+- [WidgetService](app/src/main/java/io/github/mxmilkiib/materialistic/appwidget/WidgetService.java)
+- [WidgetConfigActivity](app/src/main/java/io/github/mxmilkiib/materialistic/appwidget/WidgetConfigActivity.java)
+- [WidgetHelper](app/src/main/java/io/github/mxmilkiib/materialistic/appwidget/WidgetHelper.java)
+- [WidgetRefreshJobService](app/src/main/java/io/github/mxmilkiib/materialistic/appwidget/WidgetRefreshJobService.java)
+
+Each widget instance uses a named SharedPreferences file keyed by app-widget ID. The current configuration UI exposes top, best, or a custom Algolia query. A missing section value from a legacy widget configuration falls through as a null filter and therefore uses the blocking legacy new-stories path. The layout can be default/transparent, dark, or light. Rows open item detail through a PendingIntent template using internal item URIs.
+
+Refresh uses `JobScheduler` with a configurable period, defaulting to six hours. `WidgetService` uses network-mode blocking retrieval in `onDataSetChanged` and caps display at ten rows. Hot-count coloring is derived from score/comment thresholds.
+
+The manual refresh broadcast action is built from `BuildConfig.APPLICATION_ID`, while the manifest intent filter hardcodes the release package action. In debug builds the explicit package-targeted broadcast may therefore fail to match the receiver filter even though component-internal scheduling still works through the job service. [appwidget_info.xml](app/src/main/res/xml/appwidget_info.xml) does hardcode the `WidgetConfigActivity` class name, but that is not a debug mismatch: `android:configure` is a class name and Android combines it with the widget provider's runtime package, while the underlying Java class package does not change in debug builds.
+
+### 13.2 Search suggestions
+
+[SearchRecentSuggestionsProvider](app/src/main/java/io/github/mxmilkiib/materialistic/data/SearchRecentSuggestionsProvider.java) backs toolbar/system search suggestions. [SearchActivity](app/src/main/java/io/github/mxmilkiib/materialistic/SearchActivity.java) truncates existing recent-query history to nine entries before saving a new query, yielding a maximum of ten. Empty search input selects the HN manager with a null filter; the blocking HN story-list path treats that as the legacy new-stories endpoint rather than top stories. Non-empty input uses Algolia. The sort toggle writes both the preference and static `AlgoliaClient.sSortByTime`. [searchable_stories.xml](app/src/main/res/xml/searchable_stories.xml) hardcodes the release-package suggestion authority, so system-provided suggestions are mismatched in debug builds even though the provider declaration itself uses `${applicationId}`.
+
+### 13.3 File sharing and export
+
+Favorite export writes through a FileProvider and posts a notification whose action opens a share chooser. The FileProvider authority uses `BuildConfig.APPLICATION_ID + ".fileprovider"` and therefore is correct in both release and debug builds.
+
+### 13.4 Backup and network security
+
+Backup is effectively disabled:
+
+- the manifest sets `android:allowBackup="false"`
+- [backup.xml](app/src/main/res/xml/backup.xml) is an empty full-backup-content file
+- [data_extraction_rules.xml](app/src/main/res/xml/data_extraction_rules.xml) excludes the entire root for cloud backup and device transfer
+
+[network_security_config.xml](app/src/main/res/xml/network_security_config.xml) disables cleartext traffic and trusts system certificates only. Article loading inside WebView still depends on target-site behavior, but the platform-level baseline is no cleartext traffic.
+
+### 13.5 Ad blocking
+
+[AdBlocker](app/src/main/java/io/github/mxmilkiib/materialistic/AdBlocker.java) asynchronously loads the bundled `pgl.yoyo.org.txt` host list into a static synchronized set. It recursively walks parent domains until it finds a match. [AdBlockWebViewClient](app/src/main/java/io/github/mxmilkiib/materialistic/widget/AdBlockWebViewClient.java) substitutes an empty `text/plain` resource for blocked hosts. This is host-based blocking, not cosmetic filtering or a content-blocker API. Loading has no readiness gate, so very early WebView requests can be evaluated against an empty or partially populated host set.
+
+### 13.6 Volume-key and thread navigation
+
+[KeyDelegate](app/src/main/java/io/github/mxmilkiib/materialistic/KeyDelegate.java) implements optional volume-key navigation. It can scroll item/page increments, collapse/expand the appbar, and jump to top on long press. Comment-thread navigation uses previous/next/parent/first-child relationships encoded into `HackerNewsItem` shells. Optional vibration and smooth scrolling are controlled from behavior preferences.
+
+Because `KeyDelegate` is a process-wide singleton, correctness depends on every activity consistently attaching/detaching and rebinding the current scrollable before key events.
+
+### 13.7 Localisation
+
+The source tree contains the base `values` resources plus 28 locale-specific `values-*` directories, giving 29 advertised language targets when English is included. Locale selection is system-driven: there is no in-app language picker, no `AppCompatDelegate.setApplicationLocales` call, and no runtime `Locale` override.
+
+Coverage is not actually complete. `values/strings.xml` currently defines 347 string/plural entries; each locale file defines 288 of them. The same 59 entries are absent across all translations, mostly newer appearance, typography, swipe-feedback, compact-layout, and navigation strings. Android falls back to base English for those entries. `MissingTranslation` is suppressed in [lint.xml](lint.xml#L25), so lint does not surface the gap.
+
+There is also a packaging mismatch for Indonesian. The source directory is `values-in`, the legacy Android/Java qualifier, but [app/build.gradle](app/build.gradle#L26-L28) lists `id` in `resConfigs`. The assembled debug APK's resource configurations contain neither `in` nor `id`, so Indonesian resources are currently stripped during packaging even though they exist in source. The effective packaged language count is therefore 28 including English, not the advertised 29. This is a build-configuration correctness issue, not merely missing documentation.
+
+## 14. User profiles, feedback, about, and repository integration
+
+[UserActivity](app/src/main/java/io/github/mxmilkiib/materialistic/UserActivity.java) is a translucent bottom-sheet profile screen. It resolves usernames from extras or user deep links, loads the HN user endpoint, displays karma/creation/about information, and lists submitted item shells in a `SubmissionRecyclerViewAdapter`. Individual submissions hydrate through the normal item pipeline.
+
+Comment submissions open [ThreadPreviewActivity](app/src/main/java/io/github/mxmilkiib/materialistic/ThreadPreviewActivity.java). Its adapter seeds the selected comment and then recursively prepends parent shells as rows bind, hydrating those shells through the normal item pipeline. Despite the name, this reconstructs the ancestor chain leading to the comment; it is not a complete sibling/comment-tree preview. Story submissions instead open ordinary `ItemActivity` detail.
+
+[FeedbackActivity](app/src/main/java/io/github/mxmilkiib/materialistic/FeedbackActivity.java) builds a pre-filled GitHub issue URL for `mxmilkiib/material-hack`, appending device manufacturer/model, SDK level, and app version code. It opens the URL externally rather than submitting through an API.
+
+[ReleaseNotesActivity](app/src/main/java/io/github/mxmilkiib/materialistic/ReleaseNotesActivity.kt) is a dialog-themed WebView that renders the HTML in `values/non_translatable.xml`. `BaseListActivity` offers it through an update snackbar when the stored `pref_latest_release` is older than `BuildConfig.LATEST_RELEASE`; first installs are treated as already seen. The bundled release-notes HTML still describes `Material Hack 3.4-wip`, so the mechanism is active but its content is stale for version 4.1.2.
+
+The about screen and licenses/privacy content live under resources and `docs/`. They are informational rather than architectural documentation.
+
+## 15. Build, verification, and CI reality
+
+### 15.1 Local build commands
+
+Use JDK 17 and the Android SDK path. On this machine the working pattern is:
+
+```bash
+JAVA_HOME=/usr/lib/jvm/java-17-openjdk ANDROID_HOME=/opt/android-sdk ./gradlew assembleDebug
+JAVA_HOME=/usr/lib/jvm/java-17-openjdk ANDROID_HOME=/opt/android-sdk ./gradlew testDebugUnitTest
+```
+
+`assembleDebug` has been verified successfully in this working tree. `testDebugUnitTest` has also passed.
+
+`assembleRelease` does not currently have an unsigned fallback. The release signing config always uses `KEYSTORE_FILE` or falls back to `keystore.jks` in [app/build.gradle](app/build.gradle#L35-L41), and the release build type always applies that signing config in [app/build.gradle](app/build.gradle#L50-L54). Without the keystore or environment variables, local release assembly fails. README text implying automatic unsigned local release output is stale.
+
+### 15.2 ProGuard/R8 behavior
+
+Release builds enable minification and resource shrinking in [app/build.gradle](app/build.gradle#L50-L53), but [app/proguard-rules.pro](app/proguard-rules.pro) broadly keeps all classes and interfaces under `io.github.mxmilkiib.materialistic` and disables obfuscation. The practical effect is closer to dependency stripping/resource shrinking than obfuscation.
+
+There is a stale keep rule for `WebFragment$PdfAndroidJavascriptBridge`; the active implementation uses `PdfBridge` and WebMessagePort instead.
+
+### 15.3 Tests
+
+The test suite currently consists of six JVM test files and 38 `@Test` methods, all under `app/src/test`. They use JUnit 4, Robolectric, Mockito, MockWebServer, and AndroidX test helpers. The test files are:
+
+- `UserServicesClientTest`
+- `FileDownloaderTest`
+- `HackerNewsClientTest`
+- `RestServiceFactoryTest`
+- `SyncDelegateParseItemIdTest`
+- `StoryListViewModelTest`
+
+There is no `app/src/androidTest` directory and no instrumentation-test suite in the current tree. There is also no custom `TestApplication.java` under `app/src/test`.
+
+Coverage is useful but narrow: client parsing/cache behavior, download path validation, job-ID parsing, and the story-list view model are represented; most activity, WebView, widget, sync, and account flows are not end-to-end tested.
+
+### 15.4 Lint
+
+[lint.xml](lint.xml) suppresses or downgrades several checks, including missing translations, check-result warnings, restricted API use, resource-type false positives, overdraw, and query-permission visibility. `abortOnError false` is set in [app/build.gradle](app/build.gradle#L56-L64). There is no explicit `checkReleaseBuilds false` line in the current Gradle file. Lint is therefore advisory in practice, but not through the exact configuration sometimes repeated in older notes.
+
+### 15.5 CI workflow
+
+The only visible workflow is [build.yml](.github/workflows/build.yml). Important facts:
+
+- it triggers only on pushes of tags matching `v*`
+- there is no push-to-master or periodic workflow in the current tree
+- it sets up JDK 17 Temurin and the Android SDK
+- it decodes `secrets.KEYSTORE_BASE64` into `app/keystore.jks` when available
+- it builds debug and release APKs, renames them to `material-hack-debug.apk` and `material-hack-release.apk`, and uploads them as artifacts with 14-day retention
+- a second job creates a GitHub release through `softprops/action-gh-release`
+
+If the keystore secret is absent, there is no unsigned-release path: Gradle still resolves the fallback `keystore.jks`, so the release build is expected to fail. The claimed delayed master build in [CHANGES_SINCE_FORK.md](CHANGES_SINCE_FORK.md) does not match the visible workflow triggers. Treat release CI as unproven until a tagged build has run successfully with the required secrets.
+
