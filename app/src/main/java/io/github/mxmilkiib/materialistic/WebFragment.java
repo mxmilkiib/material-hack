@@ -85,7 +85,8 @@ public class WebFragment extends LazyLoadFragment
     private static final String STATE_FULLSCREEN = "state:fullscreen";
     private static final String STATE_CONTENT = "state:content";
     private static final int DEFAULT_PROGRESS = 20;
-    public static final String PDF_LOADER_URL = "https://appassets.androidplatform.net/assets/pdf/index.html";
+    private static final String PDF_LOADER_ORIGIN = "https://appassets.androidplatform.net";
+    public static final String PDF_LOADER_URL = PDF_LOADER_ORIGIN + "/assets/pdf/index.html";
     private static final String PDF_MIME_TYPE = "application/pdf";
     private static final String TAG = WebFragment.class.getSimpleName();
     @Synthetic WebView mWebView;
@@ -240,9 +241,7 @@ public class WebFragment extends LazyLoadFragment
     @Override
     public void onDestroy() {
         super.onDestroy();
-        if (mPdfBridge != null) {
-            mPdfBridge.cleanUp();
-        }
+        clearPdfBridge();
         mWebView.destroy();
     }
 
@@ -306,14 +305,7 @@ public class WebFragment extends LazyLoadFragment
 
     private void reloadUrl(String url, @Nullable String pdfFilePath) {
         mIsPdf = false;
-        if (mPdfBridge != null) {
-            mPdfBridge.cleanUp();
-            mPdfBridge = null;
-        }
-        if (mPdfPort != null) {
-            mPdfPort.close();
-            mPdfPort = null;
-        }
+        clearPdfBridge();
         if (pdfFilePath != null && TextUtils.equals(PDF_LOADER_URL, url)) {
             setProgress(80);
             mIsPdf = true;
@@ -334,13 +326,28 @@ public class WebFragment extends LazyLoadFragment
         mWebView.reloadUrl(url);
     }
 
+    private void clearPdfBridge() {
+        if (mPdfBridge != null) {
+            mPdfBridge.cleanUp();
+            mPdfBridge = null;
+        }
+        if (mPdfPort != null) {
+            mPdfPort.close();
+            mPdfPort = null;
+        }
+    }
+
     private void injectPdfPort() {
         WebMessagePort[] channel = mWebView.createWebMessageChannel();
         mPdfPort = channel[0];
         mPdfPort.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
             @Override
             public void onMessage(WebMessagePort port, WebMessage message) {
-                String response = mPdfBridge.handleMessage(message.getData());
+                PdfBridge pdfBridge = mPdfBridge;
+                if (pdfBridge == null) {
+                    return;
+                }
+                String response = pdfBridge.handleMessage(message.getData());
                 if (response != null) {
                     port.postMessage(new WebMessage(response));
                 }
@@ -348,7 +355,7 @@ public class WebFragment extends LazyLoadFragment
         });
         mWebView.postWebMessage(
                 new WebMessage("pdfPort", new WebMessagePort[]{channel[1]}),
-                Uri.parse("https://appassets.androidplatform.net"));
+                Uri.parse(PDF_LOADER_ORIGIN));
     }
 
     @Synthetic
@@ -753,15 +760,11 @@ public class WebFragment extends LazyLoadFragment
                 if (mRandomAccessFile == null) {
                     mRandomAccessFile = new RandomAccessFile(mFile, "r");
                 }
-                if (mRandomAccessFile != null) {
-                    final int bufferSize = (int)(clampedEnd - begin);
-                    byte[] data = new byte[bufferSize];
-                    mRandomAccessFile.seek(begin);
-                    mRandomAccessFile.readFully(data);
-                    return Base64.encodeToString(data, Base64.DEFAULT);
-                } else {
-                    return "";
-                }
+                final int bufferSize = (int) (clampedEnd - begin);
+                byte[] data = new byte[bufferSize];
+                mRandomAccessFile.seek(begin);
+                mRandomAccessFile.readFully(data);
+                return Base64.encodeToString(data, Base64.DEFAULT);
             } catch (IOException e) {
                 Log.e(TAG, "Failed to read PDF chunk", e);
                 return "";
@@ -769,6 +772,7 @@ public class WebFragment extends LazyLoadFragment
         }
 
         void cleanUp() {
+            mCallback = null;
             try {
                 if (mRandomAccessFile != null) {
                     mRandomAccessFile.close();
