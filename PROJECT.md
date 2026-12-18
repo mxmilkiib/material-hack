@@ -49,10 +49,10 @@ The largest files are also the main complexity centres:
 
 | File | Lines | Main responsibility |
 |---|---:|---|
-| [WebFragment.java](app/src/main/java/io/github/mxmilkiib/materialistic/WebFragment.java) | 806 | embedded article/readability/PDF browser |
+| [WebFragment.java](app/src/main/java/io/github/mxmilkiib/materialistic/WebFragment.java) | 791 | embedded article/readability/PDF browser |
 | [AppUtils.java](app/src/main/java/io/github/mxmilkiib/materialistic/AppUtils.java) | 757 | broad static utility surface |
-| [StoryRecyclerViewAdapter.java](app/src/main/java/io/github/mxmilkiib/materialistic/widget/StoryRecyclerViewAdapter.java) | 700 | story-list rows, swipe actions, save/vote/refresh behavior |
-| [Preferences.java](app/src/main/java/io/github/mxmilkiib/materialistic/Preferences.java) | 619 | preference facade, theme resolution, preference observers |
+| [StoryRecyclerViewAdapter.java](app/src/main/java/io/github/mxmilkiib/materialistic/widget/StoryRecyclerViewAdapter.java) | 775 | story-list rows, swipe actions, save/vote/refresh behavior |
+| [Preferences.java](app/src/main/java/io/github/mxmilkiib/materialistic/Preferences.java) | 622 | preference facade, theme resolution, preference observers |
 | [HackerNewsItem.java](app/src/main/java/io/github/mxmilkiib/materialistic/data/HackerNewsItem.java) | 576 | API model, tree links, mutable UI state, parceling, display formatting |
 | [SyncDelegate.java](app/src/main/java/io/github/mxmilkiib/materialistic/data/SyncDelegate.java) | 534 | recursive offline synchronization |
 | [ItemActivity.java](app/src/main/java/io/github/mxmilkiib/materialistic/ItemActivity.java) | 521 | item detail host and actions |
@@ -325,7 +325,7 @@ The article WebView owns vertical scrolling in both normal preview and fullscree
 
 ### 7.7 PDF bridge
 
-PDF rendering is not delegated to an external viewer. A WebView download listener watches for MIME type `application/pdf`; when seen, [FileDownloader](app/src/main/java/io/github/mxmilkiib/materialistic/data/FileDownloader.java) downloads the original story URL into cache storage rather than the URL argument supplied by the download listener. The fragment then loads bundled PDF.js through `WebViewAssetLoader` at the app-assets origin. This is correct for a story that is itself a PDF, but wrong for a PDF link followed inside another article.
+PDF rendering is not delegated to an external viewer. A WebView download listener watches for MIME type `application/pdf`; when seen, [FileDownloader](app/src/main/java/io/github/mxmilkiib/materialistic/data/FileDownloader.java) downloads the URL supplied by the download listener into cache storage. The fragment then loads bundled PDF.js through `WebViewAssetLoader` at the app-assets origin. The same URL is used for external fallback if downloading or rendering fails, so a PDF link followed inside another article remains associated with that linked document rather than the original story URL.
 
 `PdfBridge` uses a `WebMessagePort` JSON protocol rather than `addJavascriptInterface`:
 
@@ -751,7 +751,7 @@ There is a stale keep rule for `WebFragment$PdfAndroidJavascriptBridge`; the act
 
 ### 15.3 Tests
 
-The test suite currently consists of eleven JVM test files and 52 `@Test` methods, all under `app/src/test`. They use JUnit 4, Robolectric, Mockito, and AndroidX test helpers; MockWebServer is declared as a dependency but no current test uses it. The test files are:
+The test suite currently consists of twelve JVM test files and 53 `@Test` methods, all under `app/src/test`. They use JUnit 4, Robolectric, Mockito, and AndroidX test helpers; MockWebServer is declared as a dependency but no current test uses it. The test files are:
 
 - `UserServicesClientTest`
 - `FileDownloaderTest`
@@ -761,13 +761,14 @@ The test suite currently consists of eleven JVM test files and 52 `@Test` method
 - `StoryListViewModelTest`
 - `NetworkModuleTest`
 - `PreferencesTest`
+- `WebFragmentPdfTest`
 - `StoryRecyclerViewAdapterVoteTest`
 - `StoryRecyclerViewAdapterTest`
 - `MaterialisticDatabaseMigrationTest`
 
 There is no `app/src/androidTest` directory and no instrumentation-test suite in the current tree. There is also no custom `TestApplication.java` under `app/src/test`.
 
-Coverage is useful but narrow: client parsing/cache behavior, download path validation, cache-control rewriting, density conversion, vote-result mutation, filtered story positions, favorite-state/hydration races, Room migration deduplication and upserts, job-ID parsing, and the story-list view model are represented; most activity, WebView, widget, sync, and account flows are not end-to-end tested.
+Coverage is useful but narrow: client parsing/cache behavior, download path validation, PDF download URL forwarding, cache-control rewriting, density conversion, vote-result mutation, filtered story positions, favorite-state/hydration races, Room migration deduplication and upserts, job-ID parsing, and the story-list view model are represented; most activity, WebView, widget, sync, and account flows are not end-to-end tested.
 
 ### 15.4 Lint
 

@@ -105,6 +105,7 @@ Forked from [Materialistic](https://github.com/hidroh/materialistic) at commit `
 - **Red ripple flash on DayNight themes**: added `colorControlHighlight` to `BaseAppTheme.DayNight.NoActionBar` and `android:colorControlHighlight` to all base themes
 - **PDF viewer bridge**: fixed the WebMessagePort target origin, injection timing, empty-view fallback crash, and partial terminal chunk reads
 - **PDF download cache**: fixed canonical cache-path validation, collision-prone basename-only cache keys, unsuccessful HTTP responses being saved as successful downloads, and partial files being reused
+- **Followed PDF links**: PDF links followed inside articles download and render the linked document URL rather than the original story URL
 - **Typed parcelable reads**: detail screens read items as `WebItem`, preserving saved `Favorite` parcels on Android 13+
 - **Story card binding**: selection and card-mode booleans are passed in the order declared by the view holder
 - **HN/Algolia cache rewrite**: response overrides now emit a valid raw `max-age=1800` cache-control value
