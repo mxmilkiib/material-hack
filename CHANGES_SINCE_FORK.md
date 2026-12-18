@@ -105,6 +105,13 @@ Forked from [Materialistic](https://github.com/hidroh/materialistic) at commit `
 - **Red ripple flash on DayNight themes**: added `colorControlHighlight` to `BaseAppTheme.DayNight.NoActionBar` and `android:colorControlHighlight` to all base themes
 - **PDF viewer bridge**: fixed the WebMessagePort target origin, injection timing, empty-view fallback crash, and partial terminal chunk reads
 - **PDF download cache**: fixed canonical cache-path validation, collision-prone basename-only cache keys, unsuccessful HTTP responses being saved as successful downloads, and partial files being reused
+- **Typed parcelable reads**: detail screens read items as `WebItem`, preserving saved `Favorite` parcels on Android 13+
+- **Story card binding**: selection and card-mode booleans are passed in the order declared by the view holder
+- **HN/Algolia cache rewrite**: response overrides now emit a valid raw `max-age=1800` cache-control value
+- **New-story counting**: contiguous insertion batches count every inserted row
+- **Story voting**: score and voted state change only after a successful vote response
+- **Favorite export**: unfiltered exports include all saved stories instead of collapsing to an empty result
+- **Comment indentation**: the dp preference is converted to pixels using the display density
 
 ## Deprecated API Modernization
 
@@ -152,8 +159,9 @@ Forked from [Materialistic](https://github.com/hidroh/materialistic) at commit `
 
 - New `HackerNewsClientTest` with Robolectric for story fetching and item parsing
 - New `StoryListViewModelTest` for ViewModel lifecycle and LiveData observation
+- New `NetworkModuleTest`, `PreferencesTest`, and `StoryRecyclerViewAdapterVoteTest` for cache-control values, density conversion, and vote-result mutation
 - `UserServicesClientTest` additions for Jsoup-based `getInputValue` and `parseLoginError`
-- All 40 unit tests passing
+- All 45 unit tests passing
 
 ## Dependencies Added
 

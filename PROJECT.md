@@ -219,7 +219,7 @@ Important implications:
 - failed hydration leaves `localRevision` at `0`; the base adapter does not endlessly retry that row
 - `HackerNewsItem` is simultaneously API model and mutable presentation state
 
-Refresh highlighting is narrower than the preference name suggests. `setUpdated` compares old and new lists and records inserted stories plus upward rank moves. Because fresh list entries are shells, it does not meaningfully diff score or comment-count changes. The highlight means "newly inserted" or "promoted", not a full content-change diff. There is also a batching bug: `onInserted(position, count)` records only `items[position]`, so contiguous multi-item insertions are undercounted.
+Refresh highlighting is narrower than the preference name suggests. `setUpdated` compares old and new lists and records inserted stories plus upward rank moves. Because fresh list entries are shells, it does not meaningfully diff score or comment-count changes. The highlight means "newly inserted" or "promoted", not a full content-change diff. Contiguous insertion batches are counted row by row, so the new-story count includes every inserted shell.
 
 ### 6.4 Row interactions
 
@@ -238,11 +238,7 @@ Automatic mark-as-viewed defaults off. When enabled, each downward scroll event 
 
 Rows have two distinct click paths. The main row click calls `MultiPaneListener.onItemSelected`, so [BaseListActivity](app/src/main/java/io/github/mxmilkiib/materialistic/BaseListActivity.java) decides among multi-pane display, `ItemActivity`, and external/custom-tab opening according to the story-display and external-browser preferences. The comment button instead uses `ListRecyclerViewAdapter.openItem(...)`, which always includes `EXTRA_OPEN_COMMENTS=true` and therefore forces the detail screen onto the comments tab.
 
-There are several correctness hazards in row actions and binding:
-
-- `VoteCallback.onDone` increments score and clears pending state regardless of whether the form post returned success or failure; only the toast/animation branch distinguishes the result
-- when the adapter is in its filtered "show new only" state, item count comes from `mAdded` but `getItem(position)` still indexes the complete `SortedList`; `mAdded` is an `ArraySet`, not an ordered positional projection, so row positions and data can diverge badly in that mode
-- `ListRecyclerViewAdapter` passes `mCardViewEnabled` and `isSelected(...)` to `ItemViewHolder.bind(...)` in the opposite order from the method declaration. Card layout state therefore controls row checkmark/selection elevation, while actual selection state controls card padding, margins, and flattening. In practice flat mode loses normal selection highlighting and card mode can mark/elevate every row while still flattening unselected rows.
+One positional correctness hazard remains in filtered row binding: when the adapter is in its filtered "show new only" state, item count comes from `mAdded` but `getItem(position)` still indexes the complete `SortedList`; `mAdded` is an `ArraySet`, not an ordered positional projection, so row positions and data can diverge badly in that mode.
 
 ### 6.5 Multi-pane selection
 
@@ -363,7 +359,7 @@ The model hierarchy is deliberately small but overloaded:
 - [Favorite](app/src/main/java/io/github/mxmilkiib/materialistic/data/Favorite.java) is a lightweight `WebItem` projection of a saved Room row. It is always treated as a story even though the saved item may originally have been another type.
 - [UserItem](app/src/main/java/io/github/mxmilkiib/materialistic/data/UserItem.java) implements the parcelable user-profile contract and converts submitted IDs into item shells.
 
-The `Favorite`/`WebItem` distinction is not merely taxonomic. `Favorite` does not implement `Item`, yet [ItemActivity](app/src/main/java/io/github/mxmilkiib/materialistic/ItemActivity.java) reads `EXTRA_ITEM` through the typed parcelable helper with `Item.class` even though the destination field is `WebItem`. On Android 13+ the typed platform API returns null for that type mismatch. Since `mItemId` is assigned only when the parcel is non-null, a single-pane favorite opened through an intent loses the parcelable object and never establishes the item ID needed to hydrate it. Multi-pane detail is less exposed because it passes the in-memory `WebItem` directly to `ItemPagerAdapter` rather than round-tripping it through `ItemActivity`.
+The `Favorite`/`WebItem` distinction is not merely taxonomic. `Favorite` does not implement `Item`, so detail screens must treat incoming parcels as `WebItem` rather than the richer hydration contract. [ItemActivity](app/src/main/java/io/github/mxmilkiib/materialistic/ItemActivity.java) and [WebFragment](app/src/main/java/io/github/mxmilkiib/materialistic/WebFragment.java) both read parcelable items through the `WebItem` type, preserving saved-story parcels on Android 13+ typed parcelable reads. Saved items still need asynchronous hydration through the normal item pipeline because the lightweight `Favorite` projection lacks comments, score, and tree state.
 
 `HackerNewsItem.localRevision` is central to shell hydration, but it is not exclusively a hydration version. New shells start at `-1`, meaning content is missing. Adapters set revision `0` when a fetch starts and `populate(...)` sets it to `1` on success. A failed fetch therefore remains at `0`: not empty enough to fetch again, but not populated enough to bind. `StoryRecyclerViewAdapter` also reuses the same field as a favorite-state generation: add/remove events write the adapter's current `mFavoriteRevision` into `item.localRevision`, clearing favorites increments that adapter-level generation, and binding treats an item whose revision is lower than the current generation as not favorite. Successful hydration resetting the field to `1` can therefore discard newer favorite-generation information. Hydration state and favorite invalidation are orthogonal concerns compressed into one mutable integer.
 
@@ -406,7 +402,7 @@ Asynchronous methods subscribe on the injected IO scheduler and observe on the m
 - an application interceptor forcing cache behavior when offline for those hosts
 - HTTP body logging in debug builds
 
-`CacheOverrideNetworkInterceptor` is intended to rewrite response cache headers for the two API hosts so responses can be retained for roughly 30 minutes. In practice it reuses `CACHE_CONTROL_MAX_AGE_30M`, a Retrofit `@Headers` string that already contains the `Cache-Control:` prefix, as the header value. The emitted response header is therefore effectively `Cache-Control: Cache-Control: max-age=1800`, so the intended rewrite is malformed and should not be relied on. Actual caching depends on request cache directives, origin response headers, and explicit forced-cache paths. `ConnectionAwareInterceptor` does correctly apply `CacheControl.FORCE_CACHE` when connectivity is absent.
+`CacheOverrideNetworkInterceptor` rewrites response cache headers for the two API hosts so responses can be retained for roughly 30 minutes. Retrofit header constants and raw header values are represented separately: `@Headers` receives complete `Cache-Control: ...` lines, while the interceptor emits only the value `max-age=1800`. `ConnectionAwareInterceptor` applies `CacheControl.FORCE_CACHE` when connectivity is absent, allowing previously retained HN and Algolia responses to serve offline reads.
 
 [RestServiceFactory](app/src/main/java/io/github/mxmilkiib/materialistic/data/RestServiceFactory.java) layers Gson and optional RxJava3 support over that call factory. The Rx call adapter is created with `Schedulers.io()`, while plain Retrofit `Call.enqueue` callbacks use a main-thread posting executor by default. `SyncDelegate` is the exception: it supplies an inline executor that lowers the current thread to background priority before running the callback.
 
@@ -463,7 +459,7 @@ DAOs expose a mixture of LiveData, cursor, and synchronous methods. [Cache.kt](a
 - post export notifications when notification permission is granted
 - trigger offline sync when an item is saved
 
-The export format is plain text: title, original URL, HN item URL, then a blank line between entries. It is not a structured backup format. Export has a null-query defect: the unfiltered favorites screen passes a null filter, while `FavoriteManager.export` force-unwraps the query inside the Rx chain. The error is swallowed as `Uri.EMPTY`, so exporting all favorites can silently fail rather than producing a file. Favorite clearing has different null handling: null or empty clears every saved row, while a non-empty filter deletes by SQL `LIKE` matching against the stored title rather than by item ID or URL.
+The export format is plain text: title, original URL, HN item URL, then a blank line between entries. It is not a structured backup format. Export treats a null or empty filter as unfiltered and writes every saved row; a non-empty filter uses SQL `LIKE` matching against the stored title. Favorite clearing uses the same filter split: null or empty clears every saved row, while a non-empty filter deletes matching titles rather than matching item IDs or URLs.
 
 ### 9.3 MutableLiveData<Uri> as an event bus
 
@@ -570,7 +566,7 @@ There is no equivalent persistent login-session manager. The app-level account l
 
 Vote and reply requests include username and password as form fields on every operation. They do not reuse a session cookie.
 
-Story-list voting mutates local item state optimistically through `incrementScore`, `voted`, and `pendingVoted` in [HackerNewsItem.java](app/src/main/java/io/github/mxmilkiib/materialistic/data/HackerNewsItem.java#L500-L519). As noted in the story-list section, that adapter callback currently increments score even when the service reports an unsuccessful response. `ItemActivity` voting follows a different path: it only shows a toast and tints the vote button on success, without updating the item score or vote state. Comment-row voting is narrower still: it reports success/failure by toast and does not mutate the comment model or run the story-row score animation.
+Story-list voting mutates local item state through `incrementScore`, `voted`, and `pendingVoted` in [HackerNewsItem.java](app/src/main/java/io/github/mxmilkiib/materialistic/data/HackerNewsItem.java#L500-L519). The adapter increments score and marks the item voted only when the service reports a successful form response, then runs the story-row score animation. `ItemActivity` voting follows a different path: it only shows a toast and tints the vote button on success, without updating the item score or vote state. Comment-row voting is narrower still: it reports success/failure by toast and does not mutate the comment model or run the story-row score animation.
 
 [ComposeActivity](app/src/main/java/io/github/mxmilkiib/materialistic/ComposeActivity.java) posts replies. Drafts are stored per parent item in the `<package>_drafts` SharedPreferences file. Sending saves the current text as a draft before posting. The success callback deletes the draft whenever the service calls `onDone`, including a false/authentication-failure result; only the throwable error path retains it. Settings can clear all drafts.
 
@@ -655,7 +651,7 @@ Appearance preferences cover more than color and font:
 - row divider visibility, default enabled
 - card elevation, default 2dp with a 0-8dp seekbar range
 - card padding, default 8dp with none/4dp/8dp/16dp choices
-- comment indent width, default 24 with a 12-36 seekbar range, plus optional indent wrapping at depth 6, 8, 10, or 12; unlike score-column width, card elevation, and card padding, this integer is assigned directly as a pixel margin with no dp-to-px conversion, so the effective visual width is density-dependent and much narrower than 24dp on high-density screens
+- comment indent width, default 24dp with a 12-36dp seekbar range, plus optional indent wrapping at depth 6, 8, 10, or 12; the dp value is converted to pixels before being used for row margins and thread indicators
 - comment depth-color opacity, default 100 percent on a 0-100 seekbar
 - thread indicator visibility, default enabled
 - story/comment/readability line height, with story and comment choices of 0.9/1.0/1.2/1.5 and readability choices of 0.9/1.2/1.5/2.0
@@ -755,7 +751,7 @@ There is a stale keep rule for `WebFragment$PdfAndroidJavascriptBridge`; the act
 
 ### 15.3 Tests
 
-The test suite currently consists of six JVM test files and 40 `@Test` methods, all under `app/src/test`. They use JUnit 4, Robolectric, Mockito, MockWebServer, and AndroidX test helpers. The test files are:
+The test suite currently consists of nine JVM test files and 45 `@Test` methods, all under `app/src/test`. They use JUnit 4, Robolectric, Mockito, and AndroidX test helpers; MockWebServer is declared as a dependency but no current test uses it. The test files are:
 
 - `UserServicesClientTest`
 - `FileDownloaderTest`
@@ -763,10 +759,13 @@ The test suite currently consists of six JVM test files and 40 `@Test` methods, 
 - `RestServiceFactoryTest`
 - `SyncDelegateParseItemIdTest`
 - `StoryListViewModelTest`
+- `NetworkModuleTest`
+- `PreferencesTest`
+- `StoryRecyclerViewAdapterVoteTest`
 
 There is no `app/src/androidTest` directory and no instrumentation-test suite in the current tree. There is also no custom `TestApplication.java` under `app/src/test`.
 
-Coverage is useful but narrow: client parsing/cache behavior, download path validation, job-ID parsing, and the story-list view model are represented; most activity, WebView, widget, sync, and account flows are not end-to-end tested.
+Coverage is useful but narrow: client parsing/cache behavior, download path validation, cache-control rewriting, density conversion, vote-result mutation, job-ID parsing, and the story-list view model are represented; most activity, WebView, widget, sync, and account flows are not end-to-end tested.
 
 ### 15.4 Lint
 
@@ -800,7 +799,7 @@ This section consolidates the debt that matters most when changing the code.
 
 Shell hydration mutates objects already displayed by adapters. This is memory-efficient and simple, but ownership is unclear. A row can observe state changes through direct mutation, adapter invalidation, LiveData list replacement, or database URI events depending on the state type. `localRevision` worsens that ambiguity by doubling as both hydration state and a favorite-invalidation generation in story lists.
 
-Two positional/state defects make story rows particularly sensitive to adapter changes: filtered "show new only" mode reports the size of `mAdded` but still indexes the complete `SortedList`, and `ItemViewHolder.bind(...)` receives card-mode and selection booleans in the opposite order from its declaration. Those defects are described in detail in the story-list section because they affect ordinary row rendering rather than being purely structural concerns. The comment-indent preference also assigns its integer directly as a pixel margin with no dp-to-px conversion, so comment layout is not display-density invariant despite presenting the value as a width control. The `Favorite`/`Item` typed-parcelable mismatch described in the model section is another high-priority compatibility defect because the Android 13+ typed read produces null before `mItemId` is assigned, leaving no item-ID fallback.
+The main remaining positional defect is filtered "show new only" mode: it reports the size of `mAdded` but still indexes the complete `SortedList`, so row positions and data can diverge badly in that mode. That defect is described in the story-list section because it affects ordinary row rendering rather than being purely structural.
 
 ### 16.3 Silent failure paths
 
@@ -810,9 +809,7 @@ Several important flows suppress errors:
 - blocking API implementations convert IO failures into empty arrays/null
 - failed shell hydration marks revision `0`, preventing repeated retry for that adapter instance
 - readability failures often become empty article text followed by direct article fallback
-- the HN/Algolia cache-override interceptor emits malformed `Cache-Control` values, so an important caching assumption fails silently
 - several item-detail and comment hydration error callbacks are empty, leaving stale/blank UI without a typed error
-- exporting all favorites can collapse to `Uri.EMPTY` because the unfiltered null query is force-unwrapped and then swallowed
 - sync completion/progress can diverge from actual recursive work
 
 ### 16.4 Persistence schema weakness
