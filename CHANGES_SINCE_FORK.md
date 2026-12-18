@@ -83,6 +83,8 @@ Forked from [Materialistic](https://github.com/hidroh/materialistic) at commit `
 - Meta container `marginTop` -2dp to reduce space below title
 - Tighter header/comment padding
 - Comment indentation width adjustable via seekbar (12-36dp, default 24dp)
+- Article preview scrolling moved into a bounded nested-scrolling WebView, replacing the outer `NestedScrollView`/`wrap_content` measurement model that made long pages unreachable
+- Fullscreen keeps the same WebView viewport and scroll ownership instead of switching between outer-container and internal scrolling
 
 ## About Page
 
@@ -101,6 +103,8 @@ Forked from [Materialistic](https://github.com/hidroh/materialistic) at commit `
 - **Thick gap between story items**: fixed by matching RecyclerView and CardView backgrounds, removing compat padding in flat mode via `BaseAppCardView` style
 - **Card mode left border**: fixed by dynamically setting `cardUseCompatPadding` and resetting margins in `ListRecyclerViewAdapter` based on `cardViewEnabled`
 - **Red ripple flash on DayNight themes**: added `colorControlHighlight` to `BaseAppTheme.DayNight.NoActionBar` and `android:colorControlHighlight` to all base themes
+- **PDF viewer bridge**: fixed the WebMessagePort target origin, injection timing, empty-view fallback crash, and partial terminal chunk reads
+- **PDF download cache**: fixed canonical cache-path validation, collision-prone basename-only cache keys, unsuccessful HTTP responses being saved as successful downloads, and partial files being reused
 
 ## Deprecated API Modernization
 
@@ -149,10 +153,11 @@ Forked from [Materialistic](https://github.com/hidroh/materialistic) at commit `
 - New `HackerNewsClientTest` with Robolectric for story fetching and item parsing
 - New `StoryListViewModelTest` for ViewModel lifecycle and LiveData observation
 - `UserServicesClientTest` additions for Jsoup-based `getInputValue` and `parseLoginError`
-- All 38 unit tests passing
+- All 40 unit tests passing
 
 ## Dependencies Added
 
 - `androidx.webkit:webkit:1.11.0` -- `WebViewAssetLoader` for secure asset serving
 - `org.jsoup:jsoup:1.18.1` -- HTML parsing in `UserServicesClient`
 - `androidx.lifecycle:lifecycle-viewmodel-ktx` and `lifecycle-livedata-ktx` -- ViewModel/LiveData
+- `com.telefonica:nestedscrollwebview:0.1.6` -- bounded nested-scrolling WebView; 0.2.0 is source-identical but its Kotlin metadata requires a newer Kotlin compiler than this project uses

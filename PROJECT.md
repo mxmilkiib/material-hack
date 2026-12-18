@@ -325,6 +325,8 @@ Single-page binding also supports temporary lock windows while animated scrollin
 
 HN URLs bypass readability and render the item text. Readability parse failure falls back to direct article loading after showing a failure toast. WebView settings enable JavaScript in both remote-page and locally generated readability/text modes.
 
+The article WebView owns vertical scrolling in both normal preview and fullscreen modes. The custom [WebView](app/src/main/java/io/github/mxmilkiib/materialistic/widget/WebView.java) extends `NestedScrollWebView`, so it keeps a normal bounded viewport while still participating in `CoordinatorLayout` nested scrolling for appbar collapse and expansion. There is no outer `NestedScrollView` and no `wrap_content` WebView measurement mode. Fullscreen moves the existing content container into the fullscreen frame rather than changing the WebView viewport height or transferring scroll ownership.
+
 ### 7.7 PDF bridge
 
 PDF rendering is not delegated to an external viewer. A WebView download listener watches for MIME type `application/pdf`; when seen, [FileDownloader](app/src/main/java/io/github/mxmilkiib/materialistic/data/FileDownloader.java) downloads the original story URL into cache storage rather than the URL argument supplied by the download listener. The fragment then loads bundled PDF.js through `WebViewAssetLoader` at the app-assets origin. This is correct for a story that is itself a PDF, but wrong for a PDF link followed inside another article.
@@ -335,7 +337,7 @@ PDF rendering is not delegated to an external viewer. A WebView download listene
 - `getChunk` reads a byte range through `RandomAccessFile` and returns base64
 - `onLoad` and `onFailure` post callbacks back to the main thread
 
-This avoids a JavaScript-interface attack surface but makes binary rendering depend on WebView messaging and base64 overhead. Chunk reading uses `RandomAccessFile.read(...)` rather than `readFully(...)`, so a short read can theoretically produce a truncated chunk even though local-file reads usually fill the buffer. Negative, empty, or out-of-file ranges return an empty string rather than being clamped to the available suffix.
+This avoids a JavaScript-interface attack surface but makes binary rendering depend on WebView messaging and base64 overhead. Chunk reading uses `RandomAccessFile.readFully(...)` and clamps the requested end offset to the file size, so short reads and terminal partial chunks do not truncate data. Negative, empty, or begin-after-EOF ranges still return an empty string.
 
 ### 7.8 WebView caching and archives
 
@@ -426,9 +428,9 @@ A two-argument `@WorkerThread` overload also exists, but production sync uses th
 
 ### 8.6 File downloads
 
-[FileDownloader](app/src/main/java/io/github/mxmilkiib/materialistic/data/FileDownloader.java) downloads binary files into the app cache directory. It derives a file name from the URL, reuses an existing file, writes the response body through Okio, and posts callbacks on the main thread.
+[FileDownloader](app/src/main/java/io/github/mxmilkiib/materialistic/data/FileDownloader.java) downloads binary files into the app cache directory. It derives a cache file name from a SHA-256 digest of the full URL plus a sanitized, truncated last path segment, reuses an existing file, writes the response body through Okio, and posts callbacks on the main thread.
 
-The canonical-path validation is a simple string-prefix check. It is adequate for the narrow cache use case but is not a robust general path-boundary primitive. The implementation also never checks `response.isSuccessful`: any non-null error response body is written to the target file and reported through the success callback. File identity is only the URL basename plus existence reuse, so same-named downloads from different origins can collide and stale or wrong content can be reused.
+Canonical-path validation canonicalizes the cache root and enforces a separator boundary. Unsuccessful HTTP responses and empty bodies are reported as failures, and partial output is removed rather than being reused later. Full-URL digest names prevent same-named downloads from different origins colliding in practice, while retaining the basename only as a diagnostic suffix.
 
 ## 9. Room persistence and the URI event bus
 
@@ -753,7 +755,7 @@ There is a stale keep rule for `WebFragment$PdfAndroidJavascriptBridge`; the act
 
 ### 15.3 Tests
 
-The test suite currently consists of six JVM test files and 38 `@Test` methods, all under `app/src/test`. They use JUnit 4, Robolectric, Mockito, MockWebServer, and AndroidX test helpers. The test files are:
+The test suite currently consists of six JVM test files and 40 `@Test` methods, all under `app/src/test`. They use JUnit 4, Robolectric, Mockito, MockWebServer, and AndroidX test helpers. The test files are:
 
 - `UserServicesClientTest`
 - `FileDownloaderTest`
