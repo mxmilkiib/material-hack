@@ -133,11 +133,11 @@ public class WebFragment extends LazyLoadFragment
             mContent = savedInstanceState.getString(STATE_CONTENT);
             mEmpty = savedInstanceState.getBoolean(STATE_EMPTY, false);
             mReadability = savedInstanceState.getBoolean(STATE_READABILITY, false);
-            mItem = AppUtils.getParcelable(savedInstanceState, EXTRA_ITEM, io.github.mxmilkiib.materialistic.data.Item.class);
+            mItem = AppUtils.getParcelable(savedInstanceState, EXTRA_ITEM, io.github.mxmilkiib.materialistic.data.WebItem.class);
         } else {
             mReadability = Preferences.getDefaultStoryView(getActivity()) ==
                     Preferences.StoryViewMode.Readability;
-            mItem = AppUtils.getParcelable(getArguments(), EXTRA_ITEM, io.github.mxmilkiib.materialistic.data.Item.class);
+            mItem = AppUtils.getParcelable(getArguments(), EXTRA_ITEM, io.github.mxmilkiib.materialistic.data.WebItem.class);
         }
         mIsHackerNewsUrl = AppUtils.isHackerNewsUrl(mItem);
     }
