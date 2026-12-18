@@ -557,7 +557,7 @@ public class WebFragment extends LazyLoadFragment
             // so let's add some reasonable limit just in case
             int i = 0;
             while (mWebView.zoomOut() && i < 30) {
-              i++;
+                i++;
             }
             mFullscreenView.removeView(mScrollViewContent);
             if (mScrollViewContent.getParent() != mFragmentView) {
