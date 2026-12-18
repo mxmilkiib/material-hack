@@ -603,7 +603,9 @@ public class StoryRecyclerViewAdapter extends
         @Override
         public void onDone(boolean successful) {
             // TODO update locally only, as API does not update instantly
-            mItem.incrementScore();
+            if (successful) {
+                mItem.incrementScore();
+            }
             mItem.clearPendingVoted();
             if (mAdapter.get() != null && mAdapter.get().isAttached()) {
                 mAdapter.get().onVoted(mPosition, successful);
