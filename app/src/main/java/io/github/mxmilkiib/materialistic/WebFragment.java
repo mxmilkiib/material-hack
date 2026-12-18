@@ -348,7 +348,7 @@ public class WebFragment extends LazyLoadFragment
         });
         mWebView.postWebMessage(
                 new WebMessage("pdfPort", new WebMessagePort[]{channel[1]}),
-                Uri.parse(PDF_LOADER_URL));
+                Uri.parse("https://appassets.androidplatform.net"));
     }
 
     @Synthetic
@@ -460,7 +460,7 @@ public class WebFragment extends LazyLoadFragment
             @Override
             public void onPageFinished(android.webkit.WebView view, String url) {
                 super.onPageFinished(view, url);
-                if (mIsPdf && mPdfBridge != null) {
+                if (mIsPdf && mPdfBridge != null && TextUtils.equals(url, PDF_LOADER_URL)) {
                     injectPdfPort();
                 }
                 if (getActivity() != null) {
@@ -493,7 +493,8 @@ public class WebFragment extends LazyLoadFragment
     }
 
     private void offerExternalApp() {
-        if (getActivity() == null) {
+        View view = getView();
+        if (getActivity() == null || view == null) {
             return;
         }
         final Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mItem.getUrl()));
@@ -502,8 +503,8 @@ public class WebFragment extends LazyLoadFragment
         }
         mExternalRequired = true;
         mWebView.setVisibility(GONE);
-        getActivity().findViewById(R.id.empty).setVisibility(VISIBLE);
-        getActivity().findViewById(R.id.download_button).setOnClickListener(v -> startActivity(intent));
+        view.findViewById(R.id.empty).setVisibility(VISIBLE);
+        view.findViewById(R.id.download_button).setOnClickListener(v -> startActivity(intent));
     }
 
     private void setProgress(int progress) {
@@ -745,17 +746,18 @@ public class WebFragment extends LazyLoadFragment
                     return "";
                 }
                 final long fileSize = mFile.length();
-                if (begin >= fileSize || end > fileSize) {
+                if (begin >= fileSize) {
                     return "";
                 }
+                final long clampedEnd = Math.min(end, fileSize);
                 if (mRandomAccessFile == null) {
                     mRandomAccessFile = new RandomAccessFile(mFile, "r");
                 }
                 if (mRandomAccessFile != null) {
-                    final int bufferSize = (int)(end - begin);
+                    final int bufferSize = (int)(clampedEnd - begin);
                     byte[] data = new byte[bufferSize];
                     mRandomAccessFile.seek(begin);
-                    mRandomAccessFile.read(data);
+                    mRandomAccessFile.readFully(data);
                     return Base64.encodeToString(data, Base64.DEFAULT);
                 } else {
                     return "";

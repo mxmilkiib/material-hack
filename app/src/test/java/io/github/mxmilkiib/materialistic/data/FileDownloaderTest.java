@@ -16,7 +16,8 @@ import java.util.concurrent.TimeUnit;
 import okhttp3.Call;
 import okhttp3.OkHttpClient;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
@@ -34,22 +35,36 @@ public class FileDownloaderTest {
     }
 
     @Test
-    public void urlWithTraversalCharactersSanitizedByFileNameExtraction() {
-        String url = "http://example.com/../../etc/passwd";
-        String fileName = new File(url).getName();
-        assertEquals("File.getName() strips path components, preventing traversal",
-                "passwd", fileName);
+    public void cacheFileNameUsesUrlPathWithoutQuery() {
+        String fileName = FileDownloader.getCacheFileName("http://example.com/document.pdf?download=1");
+        assertTrue(fileName.endsWith("-document.pdf"));
+        assertFalse(fileName.contains("?"));
+    }
+
+    @Test
+    public void cacheFileNameDisambiguatesSameBaseName() {
+        assertNotEquals(
+                FileDownloader.getCacheFileName("http://one.example.com/document.pdf"),
+                FileDownloader.getCacheFileName("http://two.example.com/document.pdf"));
+    }
+
+    @Test
+    public void cacheFileNameRemainsSinglePathSegment() {
+        String fileName = FileDownloader.getCacheFileName("http://example.com/../../etc/passwd");
+        assertFalse(fileName.contains("/"));
+        assertFalse(fileName.contains("\\"));
     }
 
     @Test
     public void cachedFileReturnsImmediately() throws Exception {
-        File existing = new File(cacheDir, "cached.txt");
+        String url = "http://example.com/cached.txt";
+        File existing = new File(cacheDir, FileDownloader.getCacheFileName(url));
         existing.createNewFile();
 
         CountDownLatch latch = new CountDownLatch(1);
         String[] result = new String[1];
 
-        fileDownloader.downloadFile("http://example.com/cached.txt", "text/plain",
+        fileDownloader.downloadFile(url, "text/plain",
                 new FileDownloader.FileDownloaderCallback() {
                     @Override
                     public void onFailure(Call call, IOException e) {
@@ -74,9 +89,7 @@ public class FileDownloaderTest {
     }
 
     @Test
-    public void normalFileNameExtractedFromUrl() {
-        String url = "http://example.com/document.pdf";
-        String fileName = new File(url).getName();
-        assertEquals("document.pdf", fileName);
+    public void emptyUrlPathUsesFallbackFileName() {
+        assertTrue(FileDownloader.getCacheFileName("http://example.com/").endsWith("-download"));
     }
 }

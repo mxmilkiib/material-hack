@@ -1,8 +1,10 @@
 package io.github.mxmilkiib.materialistic.data;
 
 import android.content.Context;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextUtils;
 import androidx.annotation.WorkerThread;
 
 import java.io.File;
@@ -15,7 +17,9 @@ import okhttp3.Call;
 import okhttp3.Callback;
 import okhttp3.Request;
 import okhttp3.Response;
+import okhttp3.ResponseBody;
 import okio.BufferedSink;
+import okio.ByteString;
 import okio.Okio;
 
 public class FileDownloader {
@@ -30,12 +34,24 @@ public class FileDownloader {
         mMainHandler = new Handler(Looper.getMainLooper());
     }
 
+    static String getCacheFileName(String url) {
+        String baseName = Uri.parse(url).getLastPathSegment();
+        if (TextUtils.isEmpty(baseName)) {
+            baseName = "download";
+        }
+        baseName = baseName.replaceAll("[^A-Za-z0-9._-]", "_");
+        if (baseName.length() > 64) {
+            baseName = baseName.substring(baseName.length() - 64);
+        }
+        return ByteString.encodeUtf8(url).sha256().hex() + "-" + baseName;
+    }
+
     @WorkerThread
     public void downloadFile(String url, String mimeType, FileDownloaderCallback callback) {
-        String fileName = new File(url).getName();
-        File outputFile = new File(mCacheDir, fileName);
+        File outputFile = new File(mCacheDir, getCacheFileName(url));
         try {
-            if (!outputFile.getCanonicalPath().startsWith(mCacheDir)) {
+            String canonicalCacheDir = new File(mCacheDir).getCanonicalPath();
+            if (!outputFile.getCanonicalPath().startsWith(canonicalCacheDir + File.separator)) {
                 throw new IOException("Invalid file path");
             }
         } catch (IOException e) {
@@ -59,13 +75,20 @@ public class FileDownloader {
 
             @Override
             public void onResponse(Call call, Response response) {
-                try (BufferedSink sink = Okio.buffer(Okio.sink(outputFile))) {
-                    if (response.body() == null) {
+                try {
+                    ResponseBody body = response.body();
+                    if (!response.isSuccessful()) {
+                        throw new IOException("Unexpected response code " + response.code());
+                    }
+                    if (body == null) {
                         throw new IOException("Empty response body");
                     }
-                    sink.writeAll(response.body().source());
+                    try (BufferedSink sink = Okio.buffer(Okio.sink(outputFile))) {
+                        sink.writeAll(body.source());
+                    }
                     mMainHandler.post(() -> callback.onSuccess(outputFile.getPath()));
                 } catch (IOException e) {
+                    outputFile.delete();
                     this.onFailure(call, e);
                 } finally {
                     response.close();
