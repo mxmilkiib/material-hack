@@ -75,19 +75,18 @@
                 </style>
             </head>
             <body>
-                <h3>Material Hack 3.4-wip</h3>
+                <h3>Material Hack 4.1.3</h3>
                 <ul>
-                    <li>Updated build toolchain: Gradle 8.7, AGP 8.5.2, Kotlin 1.9, targetSdk 34</li>
-                    <li>Renamed app to <b>Material Hack</b></li>
-                    <li>New themes: Violet, Ocean, Rose, Monokai, Nord</li>
-                    <li>Compact list mode with smaller fonts and tighter spacing</li>
-                    <li>New font options: Hack Nerd Font, Inter, JetBrains Mono, Fira Code, Terminus, Fixedsys</li>
-                    <li>Bold app title in navigation drawer</li>
-                    <li>About menu moved to drawer root level</li>
-                    <li>All section links visible in drawer (no submenu)</li>
-                    <li>Transparent overscroll edge glow</li>
-                    <li>Tighter spacing in item header and comment cards</li>
-                    <li>Side-by-side debug install support</li>
+                    <li>Long article pages now scroll correctly in normal preview and fullscreen modes</li>
+                    <li>PDF rendering and downloading are more reliable, including PDF links followed inside articles</li>
+                    <li>Saved stories open correctly on Android 13 and later</li>
+                    <li>Hacker News and search API caching now emits valid cache-control responses, improving offline reloads</li>
+                    <li>Filtered new-story rows keep their positions stable while rotating, refreshing, and swiping</li>
+                    <li>Favorite export, clearing, hydration, and database upgrades now preserve item state consistently</li>
+                    <li>The local database upgrade deduplicates saved, read, and readability entries, keeping the newest copy</li>
+                    <li>Fixed story voting, card selection, comment indentation, and new-story row counting</li>
+                    <li>Feedback now opens a pre-filled GitHub issue</li>
+                    <li>Translation, plural, resource, and lint cleanup</li>
                 </ul>
             </body>
         </html>
