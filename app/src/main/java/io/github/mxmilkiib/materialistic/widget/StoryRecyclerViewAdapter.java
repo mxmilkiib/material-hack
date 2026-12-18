@@ -27,7 +27,6 @@ import android.os.Bundle;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.collection.ArrayMap;
-import androidx.collection.ArraySet;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListUpdateCallback;
 import androidx.recyclerview.widget.SortedList;
@@ -42,7 +41,10 @@ import android.view.ViewGroup;
 import android.widget.Toast;
 
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -100,7 +102,7 @@ public class StoryRecyclerViewAdapter extends
     @Inject @Named(ActivityModule.HN) ItemManager mItemManager;
     @Inject SessionManager mSessionManager;
     @Synthetic final SortedList<Item> mItems = new SortedList<>(Item.class, mSortedListCallback);
-    @Synthetic final ArraySet<Item> mAdded = new ArraySet<>();
+    @Synthetic final ArrayList<Item> mAdded = new ArrayList<>();
     @Synthetic final ArrayMap<String, Integer> mPromoted = new ArrayMap<>();
     @Synthetic int mFavoriteRevision = 1;
     private String mUsername;
@@ -139,7 +141,10 @@ public class StoryRecyclerViewAdapter extends
         } else {
             item.setIsViewed(true);
         }
-        notifyItemChanged(position);
+        int visiblePosition = getVisiblePosition(item);
+        if (visiblePosition != NO_POSITION) {
+            notifyItemChanged(visiblePosition);
+        }
     };
     private UpdateListener mUpdateListener;
 
@@ -366,10 +371,22 @@ public class StoryRecyclerViewAdapter extends
 
     @Override
     protected Item getItem(int position) {
-        if (position < 0 || position >= getItems().size()) {
+        if (position < 0 || position >= getItemCount()) {
             return null;
         }
-        return getItems().get(position);
+        return mShowAll ? mItems.get(position) : mAdded.get(position);
+    }
+
+    private int getVisiblePosition(Item item) {
+        if (item == null) {
+            return NO_POSITION;
+        }
+        if (mShowAll) {
+            int position = mItems.indexOf(item);
+            return position >= 0 ? position : NO_POSITION;
+        }
+        int position = mAdded.indexOf(item);
+        return position >= 0 ? position : NO_POSITION;
     }
 
     @Override
@@ -383,6 +400,10 @@ public class StoryRecyclerViewAdapter extends
         }
         if (mItems.size() == 0) {
             return;
+        }
+        Set<Long> oldItemIds = new HashSet<>();
+        for (int i = 0; i < mItems.size(); i++) {
+            oldItemIds.add(mItems.get(i).getLongId());
         }
         mAdded.clear();
         mPromoted.clear();
@@ -410,10 +431,7 @@ public class StoryRecyclerViewAdapter extends
         }).dispatchUpdatesTo(new ListUpdateCallback() {
             @Override
             public void onInserted(int position, int count) {
-                for (int i = position; i < position + count; i++) {
-                    mAdded.add(items[i]);
-                }
-                notifyUpdated();
+                // no-op
             }
 
             @Override
@@ -433,6 +451,15 @@ public class StoryRecyclerViewAdapter extends
                 // no-op
             }
         });
+        for (Item item : items) {
+            if (!oldItemIds.contains(item.getLongId())) {
+                mAdded.add(item);
+            }
+        }
+        if (!mAdded.isEmpty()) {
+            mAdded.sort((item1, item2) -> Integer.compare(item1.getRank(), item2.getRank()));
+            notifyUpdated();
+        }
     }
 
     @SuppressLint("NotifyDataSetChanged")
@@ -449,9 +476,8 @@ public class StoryRecyclerViewAdapter extends
 
     @Synthetic
     void onItemLoaded(Item item) {
-        int position = getItems().indexOf(item);
-        // ignore changes if item was invalidated by refresh / filter
-        if (position >= 0 && position < getItemCount()) {
+        int position = getVisiblePosition(item);
+        if (position != NO_POSITION) {
             notifyItemChanged(position);
         }
     }
@@ -546,8 +572,7 @@ public class StoryRecyclerViewAdapter extends
         if (position < 0) {
             return;
         }
-        Item item = mItems != null && position < mItems.size() ?
-                mItems.get(position) : null;
+        Item item = getItem(position);
         if (item == null || !isItemAvailable(item) || item.isViewed()) {
             return;
         }
