@@ -23,6 +23,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.text.TextUtils;
+import android.util.TypedValue;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -109,7 +110,9 @@ public class Preferences {
     }
 
     public static int getCommentIndentWidth(Context context) {
-        return getInt(context, R.string.pref_comment_indent_width, 24);
+        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,
+                getInt(context, R.string.pref_comment_indent_width, 24),
+                context.getResources().getDisplayMetrics());
     }
 
     public static String getHotThresholdPref(Context context) {
