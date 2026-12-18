@@ -112,7 +112,7 @@ public class WebFragment extends LazyLoadFragment
     private AppUtils.SystemUiHelper mSystemUiHelper;
     private View mFragmentView;
     @Inject ReadabilityClient mReadabilityClient;
-    @Inject FileDownloader mFileDownloader;
+    @Inject @Synthetic FileDownloader mFileDownloader;
     private WebItem mItem;
     private boolean mIsHackerNewsUrl, mEmpty, mReadability;
 
@@ -300,30 +300,30 @@ public class WebFragment extends LazyLoadFragment
     }
 
     private void reloadUrl(String url) {
-        reloadUrl(url, null);
-    }
-
-    private void reloadUrl(String url, @Nullable String pdfFilePath) {
         mIsPdf = false;
         clearPdfBridge();
-        if (pdfFilePath != null && TextUtils.equals(PDF_LOADER_URL, url)) {
-            setProgress(80);
-            mIsPdf = true;
-            mPdfBridge = new PdfBridge(pdfFilePath, new PdfBridge.Callbacks() {
-                @Override
-                public void onFailure() {
-                    offerExternalApp();
-                    setProgress(100);
-                }
-
-                @Override
-                public void onLoad() {
-                    setProgress(100);
-                }
-            });
-            mWebView.setInitialScale(1);
-        }
         mWebView.reloadUrl(url);
+    }
+
+    private void reloadPdf(String sourceUrl, String filePath) {
+        mIsPdf = false;
+        clearPdfBridge();
+        setProgress(80);
+        mIsPdf = true;
+        mPdfBridge = new PdfBridge(filePath, new PdfBridge.Callbacks() {
+            @Override
+            public void onFailure() {
+                offerExternalApp(sourceUrl);
+                setProgress(100);
+            }
+
+            @Override
+            public void onLoad() {
+                setProgress(100);
+            }
+        });
+        mWebView.setInitialScale(1);
+        mWebView.reloadUrl(PDF_LOADER_URL);
     }
 
     private void clearPdfBridge() {
@@ -491,20 +491,20 @@ public class WebFragment extends LazyLoadFragment
             if (mimetype.equals(PDF_MIME_TYPE)) {
                 setProgress(10);
                 mIsPdf = true;
-                downloadFileAndRenderPdf();
+                downloadFileAndRenderPdf(url);
             } else {
-                offerExternalApp();
+                offerExternalApp(url);
             }
         });
         AppUtils.toggleWebViewZoom(mWebView.getSettings(), false);
     }
 
-    private void offerExternalApp() {
+    private void offerExternalApp(String url) {
         View view = getView();
         if (getActivity() == null || view == null) {
             return;
         }
-        final Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mItem.getUrl()));
+        final Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
         if (AppUtils.resolveActivity(getActivity(), intent) == null) {
             return;
         }
@@ -646,16 +646,17 @@ public class WebFragment extends LazyLoadFragment
         bindContent();
     }
 
-    private void downloadFileAndRenderPdf() {
-        mFileDownloader.downloadFile(mItem.getUrl(), PDF_MIME_TYPE, new FileDownloader.FileDownloaderCallback() {
+    @Synthetic
+    void downloadFileAndRenderPdf(String url) {
+        mFileDownloader.downloadFile(url, PDF_MIME_TYPE, new FileDownloader.FileDownloaderCallback() {
             @Override
             public void onFailure(Call call, IOException e) {
-                offerExternalApp();
+                offerExternalApp(url);
             }
 
             @Override
             public void onSuccess(String filePath) {
-                reloadUrl(PDF_LOADER_URL, filePath);
+                reloadPdf(url, filePath);
             }
         });
     }
