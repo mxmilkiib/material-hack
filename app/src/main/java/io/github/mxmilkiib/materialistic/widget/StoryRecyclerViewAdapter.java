@@ -410,7 +410,9 @@ public class StoryRecyclerViewAdapter extends
         }).dispatchUpdatesTo(new ListUpdateCallback() {
             @Override
             public void onInserted(int position, int count) {
-                mAdded.add(items[position]);
+                for (int i = position; i < position + count; i++) {
+                    mAdded.add(items[i]);
+                }
                 notifyUpdated();
             }
 
