@@ -238,7 +238,7 @@ Automatic mark-as-viewed defaults off. When enabled, each downward scroll event 
 
 Rows have two distinct click paths. The main row click calls `MultiPaneListener.onItemSelected`, so [BaseListActivity](app/src/main/java/io/github/mxmilkiib/materialistic/BaseListActivity.java) decides among multi-pane display, `ItemActivity`, and external/custom-tab opening according to the story-display and external-browser preferences. The comment button instead uses `ListRecyclerViewAdapter.openItem(...)`, which always includes `EXTRA_OPEN_COMMENTS=true` and therefore forces the detail screen onto the comments tab.
 
-One positional correctness hazard remains in filtered row binding: when the adapter is in its filtered "show new only" state, item count comes from `mAdded` but `getItem(position)` still indexes the complete `SortedList`; `mAdded` is an `ArraySet`, not an ordered positional projection, so row positions and data can diverge badly in that mode.
+In filtered "show new only" mode, `mAdded` is an ordered rank-sorted projection and `getItem(position)` indexes that projection rather than the complete `SortedList`. Full-list positions are translated back through item identity before row notifications, so visible positions remain stable in either mode.
 
 ### 6.5 Multi-pane selection
 
@@ -361,7 +361,7 @@ The model hierarchy is deliberately small but overloaded:
 
 The `Favorite`/`WebItem` distinction is not merely taxonomic. `Favorite` does not implement `Item`, so detail screens must treat incoming parcels as `WebItem` rather than the richer hydration contract. [ItemActivity](app/src/main/java/io/github/mxmilkiib/materialistic/ItemActivity.java) and [WebFragment](app/src/main/java/io/github/mxmilkiib/materialistic/WebFragment.java) both read parcelable items through the `WebItem` type, preserving saved-story parcels on Android 13+ typed parcelable reads. Saved items still need asynchronous hydration through the normal item pipeline because the lightweight `Favorite` projection lacks comments, score, and tree state.
 
-`HackerNewsItem.localRevision` is central to shell hydration, but it is not exclusively a hydration version. New shells start at `-1`, meaning content is missing. Adapters set revision `0` when a fetch starts and `populate(...)` sets it to `1` on success. A failed fetch therefore remains at `0`: not empty enough to fetch again, but not populated enough to bind. `StoryRecyclerViewAdapter` also reuses the same field as a favorite-state generation: add/remove events write the adapter's current `mFavoriteRevision` into `item.localRevision`, clearing favorites increments that adapter-level generation, and binding treats an item whose revision is lower than the current generation as not favorite. Successful hydration resetting the field to `1` can therefore discard newer favorite-generation information. Hydration state and favorite invalidation are orthogonal concerns compressed into one mutable integer.
+`HackerNewsItem.localRevision` is hydration state. New shells start at `-1`, meaning content is missing. Adapters set revision `0` when a fetch starts and `populate(...)` sets it to `1` on success. A failed fetch therefore remains at `0`: not empty enough to fetch again, but not populated enough to bind. `StoryRecyclerViewAdapter` tracks favorite invalidation separately through adapter-local, item-ID-keyed favorite records and a favorite generation. Hydration requests carry the generation current when the fetch began; stale pre-clear responses cannot resurrect pre-clear favorite state, while database-derived favorite state remains authoritative when the adapter has no newer local record.
 
 ### 8.2 HackerNewsClient
 
@@ -432,7 +432,7 @@ Canonical-path validation canonicalizes the cache root and enforces a separator 
 
 ### 9.1 Schema
 
-[MaterialisticDatabase](app/src/main/java/io/github/mxmilkiib/materialistic/data/MaterialisticDatabase.java) is Room database version 4 with three nested entity types:
+[MaterialisticDatabase](app/src/main/java/io/github/mxmilkiib/materialistic/data/MaterialisticDatabase.java) is Room database version 5 with three nested entity types:
 
 - `SavedStory` in table `saved` - item ID, URL, title, time
 - `ReadStory` in table `read` - item ID
@@ -444,7 +444,7 @@ Migration 3 to 4 renames legacy upstream tables by creating new tables, copying 
 - `viewed` to `read`
 - `readability` to `readable`
 
-The entity primary keys are independent auto-generated row IDs, not HN item IDs. `itemid` has no unique constraint. Since `OnConflictStrategy.REPLACE` only replaces on a primary-key/unique conflict, inserting a new object normally creates another row rather than upserting by item ID. Some queries use `LIMIT 1`; `SavedStoriesDao.selectByItemId` does not. Strict one-row-per-item semantics are not enforced.
+Migration 4 to 5 deduplicates legacy rows before adding unique `itemid` indices. For duplicate non-null item IDs it retains the highest `_id`, approximating newest-write-wins under the old schema, and removes older duplicates. The entity primary keys remain independent auto-generated row IDs, but the unique item-ID indices make `OnConflictStrategy.REPLACE` an item-level upsert. As usual for SQLite unique indices, multiple null item IDs would be permitted, although normal app writes use non-null HN item IDs.
 
 ### 9.2 DAOs and cache facade
 
@@ -751,7 +751,7 @@ There is a stale keep rule for `WebFragment$PdfAndroidJavascriptBridge`; the act
 
 ### 15.3 Tests
 
-The test suite currently consists of nine JVM test files and 45 `@Test` methods, all under `app/src/test`. They use JUnit 4, Robolectric, Mockito, and AndroidX test helpers; MockWebServer is declared as a dependency but no current test uses it. The test files are:
+The test suite currently consists of eleven JVM test files and 52 `@Test` methods, all under `app/src/test`. They use JUnit 4, Robolectric, Mockito, and AndroidX test helpers; MockWebServer is declared as a dependency but no current test uses it. The test files are:
 
 - `UserServicesClientTest`
 - `FileDownloaderTest`
@@ -762,10 +762,12 @@ The test suite currently consists of nine JVM test files and 45 `@Test` methods,
 - `NetworkModuleTest`
 - `PreferencesTest`
 - `StoryRecyclerViewAdapterVoteTest`
+- `StoryRecyclerViewAdapterTest`
+- `MaterialisticDatabaseMigrationTest`
 
 There is no `app/src/androidTest` directory and no instrumentation-test suite in the current tree. There is also no custom `TestApplication.java` under `app/src/test`.
 
-Coverage is useful but narrow: client parsing/cache behavior, download path validation, cache-control rewriting, density conversion, vote-result mutation, job-ID parsing, and the story-list view model are represented; most activity, WebView, widget, sync, and account flows are not end-to-end tested.
+Coverage is useful but narrow: client parsing/cache behavior, download path validation, cache-control rewriting, density conversion, vote-result mutation, filtered story positions, favorite-state/hydration races, Room migration deduplication and upserts, job-ID parsing, and the story-list view model are represented; most activity, WebView, widget, sync, and account flows are not end-to-end tested.
 
 ### 15.4 Lint
 
@@ -797,9 +799,7 @@ This section consolidates the debt that matters most when changing the code.
 
 ### 16.2 Mutable item shells and adapter state
 
-Shell hydration mutates objects already displayed by adapters. This is memory-efficient and simple, but ownership is unclear. A row can observe state changes through direct mutation, adapter invalidation, LiveData list replacement, or database URI events depending on the state type. `localRevision` worsens that ambiguity by doubling as both hydration state and a favorite-invalidation generation in story lists.
-
-The main remaining positional defect is filtered "show new only" mode: it reports the size of `mAdded` but still indexes the complete `SortedList`, so row positions and data can diverge badly in that mode. That defect is described in the story-list section because it affects ordinary row rendering rather than being purely structural.
+Shell hydration mutates objects already displayed by adapters. This is memory-efficient and simple, but ownership remains diffuse. A row can observe state changes through direct mutation, adapter invalidation, LiveData list replacement, adapter-local favorite-generation records, or database URI events depending on the state type. `localRevision` is now confined to hydration state, and filtered "show new only" mode uses an ordered positional projection, but the broader mutable-shell architecture still requires care when introducing another state channel.
 
 ### 16.3 Silent failure paths
 
@@ -812,9 +812,9 @@ Several important flows suppress errors:
 - several item-detail and comment hydration error callbacks are empty, leaving stale/blank UI without a typed error
 - sync completion/progress can diverge from actual recursive work
 
-### 16.4 Persistence schema weakness
+### 16.4 Persistence compatibility constraints
 
-Saved/read/readable rows do not enforce uniqueness on HN item ID. Replacement conflict strategies do not provide intuitive upsert behavior because the database primary key is an independent row ID. Cleanup or schema migration should be considered before relying on strict one-row-per-item semantics.
+Room version 5 enforces one saved/read/readable row per non-null HN item ID. The 4-to-5 migration intentionally discards older duplicate rows after retaining the highest row ID for each item. Future schema or DAO changes need to preserve that item-level upsert contract and cannot assume the independent row ID is stable across conflict replacement.
 
 ### 16.5 Sync threading and legacy compatibility
 
@@ -869,7 +869,7 @@ The project has improved substantially since the fork, but not all documents hav
 4. Preserve dual blocking/Rx API access until sync is migrated. Sync depends on blocking calls and callback recursion.
 5. Be conservative with `WebFragment`. Article, readability, PDF, offline archive, fullscreen, find-in-page, font controls, and lazy loading all converge there.
 6. Verify release signing and CI together. Fixing only the workflow or only the Gradle signing block leaves the release path inconsistent.
-7. Add uniqueness or cleanup semantics to Room before assuming saved/read state is singular.
+7. Preserve Room item-ID uniqueness and migration semantics. Conflict replacement is an item-level upsert, not an update of the existing auto-generated row ID.
 8. Prefer small compatibility-preserving refactors over wholesale architectural replacement. The visible simplicity of the screens hides a large amount of state coordination.
 
 ## 18. Canonical references

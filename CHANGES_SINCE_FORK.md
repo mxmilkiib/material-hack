@@ -112,6 +112,9 @@ Forked from [Materialistic](https://github.com/hidroh/materialistic) at commit `
 - **Story voting**: score and voted state change only after a successful vote response
 - **Favorite export**: unfiltered exports include all saved stories instead of collapsing to an empty result
 - **Comment indentation**: the dp preference is converted to pixels using the display density
+- **Filtered story lists**: "show new only" mode uses an ordered positional projection, keeping row data, notifications, and swipe positions aligned
+- **Favorite hydration state**: favorite invalidation is tracked separately from shell hydration so stale item responses cannot resurrect cleared favorite state
+- **Room item IDs**: the version 5 migration deduplicates legacy rows newest-write-wins and unique item-ID indices make saved/read/readable insertion an item-level upsert
 
 ## Deprecated API Modernization
 
