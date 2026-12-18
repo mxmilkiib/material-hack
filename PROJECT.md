@@ -783,3 +783,101 @@ The only visible workflow is [build.yml](.github/workflows/build.yml). Important
 
 If the keystore secret is absent, there is no unsigned-release path: Gradle still resolves the fallback `keystore.jks`, so the release build is expected to fail. The claimed delayed master build in [CHANGES_SINCE_FORK.md](CHANGES_SINCE_FORK.md) does not match the visible workflow triggers. Treat release CI as unproven until a tagged build has run successfully with the required secrets.
 
+## 16. Structural debt and correctness hazards
+
+This section consolidates the debt that matters most when changing the code.
+
+### 16.1 Architectural concentration
+
+- The root package mixes application bootstrap, DI, activities, fragments, adapters, and view models.
+- [AppUtils](app/src/main/java/io/github/mxmilkiib/materialistic/AppUtils.java) is a broad static utility dependency magnet.
+- [Preferences](app/src/main/java/io/github/mxmilkiib/materialistic/Preferences.java) is a large static preference facade.
+- [HackerNewsItem](app/src/main/java/io/github/mxmilkiib/materialistic/data/HackerNewsItem.java) combines API data, display formatting, parceling, tree links, favorite/viewed state, vote state, and expansion state.
+
+### 16.2 Mutable item shells and adapter state
+
+Shell hydration mutates objects already displayed by adapters. This is memory-efficient and simple, but ownership is unclear. A row can observe state changes through direct mutation, adapter invalidation, LiveData list replacement, or database URI events depending on the state type. `localRevision` worsens that ambiguity by doubling as both hydration state and a favorite-invalidation generation in story lists.
+
+Two positional/state defects make story rows particularly sensitive to adapter changes: filtered "show new only" mode reports the size of `mAdded` but still indexes the complete `SortedList`, and `ItemViewHolder.bind(...)` receives card-mode and selection booleans in the opposite order from its declaration. Those defects are described in detail in the story-list section because they affect ordinary row rendering rather than being purely structural concerns. The comment-indent preference also assigns its integer directly as a pixel margin with no dp-to-px conversion, so comment layout is not display-density invariant despite presenting the value as a width control. The `Favorite`/`Item` typed-parcelable mismatch described in the model section is another high-priority compatibility defect because the Android 13+ typed read produces null before `mItemId` is assigned, leaving no item-ID fallback.
+
+### 16.3 Silent failure paths
+
+Several important flows suppress errors:
+
+- story-list refresh errors are not emitted as error state by `StoryListViewModel`
+- blocking API implementations convert IO failures into empty arrays/null
+- failed shell hydration marks revision `0`, preventing repeated retry for that adapter instance
+- readability failures often become empty article text followed by direct article fallback
+- the HN/Algolia cache-override interceptor emits malformed `Cache-Control` values, so an important caching assumption fails silently
+- several item-detail and comment hydration error callbacks are empty, leaving stale/blank UI without a typed error
+- exporting all favorites can collapse to `Uri.EMPTY` because the unfiltered null query is force-unwrapped and then swallowed
+- sync completion/progress can diverge from actual recursive work
+
+### 16.4 Persistence schema weakness
+
+Saved/read/readable rows do not enforce uniqueness on HN item ID. Replacement conflict strategies do not provide intuitive upsert behavior because the database primary key is an independent row ID. Cleanup or schema migration should be considered before relying on strict one-row-per-item semantics.
+
+### 16.5 Sync threading and legacy compatibility
+
+The sync framework contains both JobScheduler and the legacy account/sync-adapter process. JobService execution starts on the main thread and can perform recursive cache IO there. The legacy sync metadata is internally inconsistent even in release builds because [syncadapter.xml](app/src/main/res/xml/syncadapter.xml) names `.provider` while runtime requests `.syncprovider`. Account/authenticator wiring also has release/debug edge cases: the authenticator service permission string is hardcoded to the release package in [AndroidManifest.xml](app/src/main/AndroidManifest.xml), while declared permissions use `${applicationId}`, and [authenticator.xml](app/src/main/res/xml/authenticator.xml) hardcodes the release account type.
+
+### 16.6 WebView and scraping fragility
+
+Article rendering depends on WebView behavior, cache behavior, `.mht` support, JavaScript messaging, and target-site markup. Account/vote/submission behavior depends on HN HTML forms and redirects. These are external unstable interfaces even though they are central to app behavior.
+
+### 16.7 Static and process-global state
+
+Notable mutable statics/singletons include:
+
+- `AlgoliaClient.sSortByTime`
+- `Application.TYPE_FACE`
+- singleton `CustomTabsDelegate`
+- singleton `KeyDelegate`
+- singleton database instance
+- static ad-host set in `AdBlocker`
+
+These simplify wiring but make lifecycle, tests, multi-process behavior, and concurrent screen state harder to reason about.
+
+### 16.8 Application-ID drift
+
+Several integration points still hardcode the release package even though debug builds append `.debug`:
+
+- shortcut target packages in [shortcuts.xml](app/src/main/res/xml/shortcuts.xml); the hardcoded target classes are still the real namespace class names
+- the widget refresh broadcast action
+- search-suggestion authority in [searchable_stories.xml](app/src/main/res/xml/searchable_stories.xml)
+- authenticator permission/account type metadata
+- sync-adapter account type metadata, in addition to its release-independent authority mismatch
+
+Some are harmless in release-only use, but together they make the debug installation an incomplete proxy for release platform behavior.
+
+### 16.9 Documentation drift
+
+The project has improved substantially since the fork, but not all documents have been updated at the same time. Specific drift found while writing this document:
+
+- README file/package counts are stale
+- README font/theme counts are stale
+- README and CHANGES describe translations as full even though 59 newer strings currently fall back to English in every locale
+- README implies unsigned local release fallback that does not exist
+- CHANGES describes a master-build CI delay that is not represented by the only workflow file
+- CHANGES still describes older version/theme states in places
+- release notes resources still contain older `3.4-wip` era content even though the app version is now `4.1.2`
+
+## 17. Practical guidance for future changes
+
+1. Treat `HackerNewsItem` as the central compatibility constraint. Changing its parcelable fields affects recreation, nested item navigation, tests, widgets, and adapters.
+2. Keep network-cache behavior in mind before replacing Retrofit/Rx plumbing. The app intentionally relies on cache-control rewriting and forced-cache calls.
+3. Do not replace the database URI event bus piecemeal without auditing observers in item detail, lists, adapters, and favorite state.
+4. Preserve dual blocking/Rx API access until sync is migrated. Sync depends on blocking calls and callback recursion.
+5. Be conservative with `WebFragment`. Article, readability, PDF, offline archive, fullscreen, find-in-page, font controls, and lazy loading all converge there.
+6. Verify release signing and CI together. Fixing only the workflow or only the Gradle signing block leaves the release path inconsistent.
+7. Add uniqueness or cleanup semantics to Room before assuming saved/read state is singular.
+8. Prefer small compatibility-preserving refactors over wholesale architectural replacement. The visible simplicity of the screens hides a large amount of state coordination.
+
+## 18. Canonical references
+
+- Product/project overview: [README.md](README.md)
+- Fork chronology and feature ledger: [CHANGES_SINCE_FORK.md](CHANGES_SINCE_FORK.md)
+- Contribution constraints: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Application manifest/integration surface: [AndroidManifest.xml](app/src/main/AndroidManifest.xml)
+- Gradle module configuration: [app/build.gradle](app/build.gradle)
+- CI workflow: [build.yml](.github/workflows/build.yml)
