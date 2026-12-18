@@ -104,6 +104,7 @@ public class StoryRecyclerViewAdapter extends
     @Synthetic final SortedList<Item> mItems = new SortedList<>(Item.class, mSortedListCallback);
     @Synthetic final ArrayList<Item> mAdded = new ArrayList<>();
     @Synthetic final ArrayMap<String, Integer> mPromoted = new ArrayMap<>();
+    @Synthetic final ArrayMap<String, FavoriteState> mFavoriteStates = new ArrayMap<>();
     @Synthetic int mFavoriteRevision = 1;
     private String mUsername;
     private boolean mHighlightUpdated = true;
@@ -117,8 +118,7 @@ public class StoryRecyclerViewAdapter extends
             return;
         }
         if (FavoriteManager.Companion.isCleared(uri)) {
-            mFavoriteRevision++; // invalidate all favorite statuses
-            notifyDataSetChanged();
+            onFavoritesCleared();
             return;
         }
         int position = NO_POSITION;
@@ -133,11 +133,9 @@ public class StoryRecyclerViewAdapter extends
         }
         Item item = mItems.get(position);
         if (FavoriteManager.Companion.isAdded(uri)) {
-            item.setFavorite(true);
-            item.setLocalRevision(mFavoriteRevision);
+            onFavoriteAdded(item);
         } else if (FavoriteManager.Companion.isRemoved(uri)) {
-            item.setFavorite(false);
-            item.setLocalRevision(mFavoriteRevision);
+            onFavoriteRemoved(item);
         } else {
             item.setIsViewed(true);
         }
@@ -343,7 +341,8 @@ public class StoryRecyclerViewAdapter extends
             return;
         }
         item.setLocalRevision(0);
-        mItemManager.getItem(item.getId(), getItemCacheMode(), new ItemResponseListener(this, item));
+        mItemManager.getItem(item.getId(), getItemCacheMode(),
+                new ItemResponseListener(this, item, mFavoriteRevision));
     }
 
     @Override
@@ -357,9 +356,7 @@ public class StoryRecyclerViewAdapter extends
         holder.setChecked(isSelected(story.getId()) ||
                 !TextUtils.isEmpty(mUsername) && TextUtils.equals(mUsername, story.getBy()));
         holder.setViewed(story.isViewed());
-        if (story.getLocalRevision() < mFavoriteRevision) {
-            story.setFavorite(false);
-        }
+        applyFavoriteState(story);
         holder.setFavorite(story.isFavorite());
         holder.bindMoreOptions(anchor -> showMoreOptions(anchor, story, holder), true);
     }
@@ -475,7 +472,43 @@ public class StoryRecyclerViewAdapter extends
     }
 
     @Synthetic
-    void onItemLoaded(Item item) {
+    void onFavoriteAdded(Item item) {
+        mFavoriteStates.put(item.getId(), new FavoriteState(true, mFavoriteRevision));
+        item.setFavorite(true);
+    }
+
+    @Synthetic
+    void onFavoriteRemoved(Item item) {
+        mFavoriteStates.put(item.getId(), new FavoriteState(false, mFavoriteRevision));
+        item.setFavorite(false);
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    @Synthetic
+    void onFavoritesCleared() {
+        mFavoriteRevision++;
+        for (int i = 0; i < mItems.size(); i++) {
+            mItems.get(i).setFavorite(false);
+        }
+        notifyDataSetChanged();
+    }
+
+    @Synthetic
+    boolean applyFavoriteState(Item item) {
+        FavoriteState favoriteState = mFavoriteStates.get(item.getId());
+        if (favoriteState != null && favoriteState.revision == mFavoriteRevision) {
+            item.setFavorite(favoriteState.favorite);
+            return true;
+        }
+        return false;
+    }
+
+    @Synthetic
+    void onItemLoaded(Item item, int hydrationRevision) {
+        boolean hasExplicitFavoriteState = applyFavoriteState(item);
+        if (!hasExplicitFavoriteState && hydrationRevision < mFavoriteRevision) {
+            item.setFavorite(false);
+        }
         int position = getVisiblePosition(item);
         if (position != NO_POSITION) {
             notifyItemChanged(position);
@@ -587,22 +620,35 @@ public class StoryRecyclerViewAdapter extends
         }
     }
 
+    private static class FavoriteState {
+        final boolean favorite;
+        final int revision;
+
+        FavoriteState(boolean favorite, int revision) {
+            this.favorite = favorite;
+            this.revision = revision;
+        }
+    }
+
     static class ItemResponseListener implements ResponseListener<Item> {
         private final WeakReference<StoryRecyclerViewAdapter> mAdapter;
         private final Item mPartialItem;
+        private final int mFavoriteRevision;
 
         @Synthetic
         ItemResponseListener(StoryRecyclerViewAdapter adapter,
-                                    Item partialItem) {
+                                    Item partialItem,
+                                    int favoriteRevision) {
             mAdapter = new WeakReference<>(adapter);
             mPartialItem = partialItem;
+            mFavoriteRevision = favoriteRevision;
         }
 
         @Override
         public void onResponse(@Nullable Item response) {
             if (mAdapter.get() != null && mAdapter.get().isAttached() && response != null) {
                 mPartialItem.populate(response);
-                mAdapter.get().onItemLoaded(mPartialItem);
+                mAdapter.get().onItemLoaded(mPartialItem, mFavoriteRevision);
             }
         }
 

@@ -14,6 +14,7 @@ import org.robolectric.annotation.Config;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.github.mxmilkiib.materialistic.ActivityComponent;
 import io.github.mxmilkiib.materialistic.Injectable;
@@ -22,8 +23,15 @@ import io.github.mxmilkiib.materialistic.data.Item;
 import io.github.mxmilkiib.materialistic.data.WebItem;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @RunWith(RobolectricTestRunner.class)
@@ -73,10 +81,60 @@ public class StoryRecyclerViewAdapterTest {
         RecordingObserver observer = new RecordingObserver();
         adapter.registerAdapterDataObserver(observer);
 
-        adapter.onItemLoaded(insertedSecond);
+        adapter.onItemLoaded(insertedSecond, adapter.mFavoriteRevision);
 
         assertEquals(1, observer.positions.size());
         assertEquals(1, observer.positions.get(0).intValue());
+    }
+
+    @Test
+    public void favoriteEventsDoNotRewriteHydrationRevision() {
+        Item item = favoriteItem("1", 1, 0);
+
+        adapter.onFavoriteAdded(item);
+        adapter.onFavoriteRemoved(item);
+        adapter.onFavoritesCleared();
+
+        verify(item, never()).setLocalRevision(anyInt());
+    }
+
+    @Test
+    public void preClearFavoriteStateDoesNotSurviveClear() {
+        Item item = favoriteItem("1", 1, 0);
+        adapter.setItems(new Item[]{item});
+        int hydrationRevision = adapter.mFavoriteRevision;
+
+        adapter.onFavoriteAdded(item);
+        adapter.onFavoritesCleared();
+        item.setFavorite(true);
+        adapter.onItemLoaded(item, hydrationRevision);
+
+        assertFalse(item.isFavorite());
+    }
+
+    @Test
+    public void postClearFavoriteStateSurvivesHydration() {
+        Item item = favoriteItem("1", 1, 0);
+        adapter.setItems(new Item[]{item});
+
+        adapter.onFavoritesCleared();
+        adapter.onFavoriteAdded(item);
+        item.setFavorite(false);
+        adapter.onItemLoaded(item, adapter.mFavoriteRevision);
+
+        assertTrue(item.isFavorite());
+    }
+
+    @Test
+    public void postClearHydrationKeepsDatabaseFavoriteState() {
+        Item item = favoriteItem("1", 1, 0);
+        adapter.setItems(new Item[]{item});
+
+        adapter.onFavoritesCleared();
+        item.setFavorite(true);
+        adapter.onItemLoaded(item, adapter.mFavoriteRevision);
+
+        assertTrue(item.isFavorite());
     }
 
     private static Item item(String id, long longId, int rank) {
@@ -84,6 +142,17 @@ public class StoryRecyclerViewAdapterTest {
         when(item.getId()).thenReturn(id);
         when(item.getLongId()).thenReturn(longId);
         when(item.getRank()).thenReturn(rank);
+        return item;
+    }
+
+    private static Item favoriteItem(String id, long longId, int rank) {
+        Item item = item(id, longId, rank);
+        AtomicBoolean favorite = new AtomicBoolean();
+        when(item.isFavorite()).thenAnswer(invocation -> favorite.get());
+        doAnswer(invocation -> {
+            favorite.set(invocation.getArgument(0));
+            return null;
+        }).when(item).setFavorite(anyBoolean());
         return item;
     }
 
