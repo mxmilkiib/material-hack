@@ -24,7 +24,7 @@ android {
                 'proguard-support.pro',
                 'proguard-rx.pro'
         resConfigs 'en', 'am', 'ar', 'ar-rEG', 'bn', 'de', 'es', 'fr', 'gd', 'hi',
-                'id', 'ja', 'jm', 'ko', 'la', 'pcm', 'pl', 'pnb', 'pt', 'ru', 'sco',
+                'in', 'ja', 'jm', 'ko', 'la', 'pcm', 'pl', 'pnb', 'pt', 'ru', 'sco',
                 'sv', 'ta', 'tl', 'tr', 'ur', 'wuu', 'yue', 'zh-rCN'
     }
 
