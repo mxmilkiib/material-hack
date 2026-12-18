@@ -430,3 +430,113 @@ A two-argument `@WorkerThread` overload also exists, but production sync uses th
 
 The canonical-path validation is a simple string-prefix check. It is adequate for the narrow cache use case but is not a robust general path-boundary primitive. The implementation also never checks `response.isSuccessful`: any non-null error response body is written to the target file and reported through the success callback. File identity is only the URL basename plus existence reuse, so same-named downloads from different origins can collide and stale or wrong content can be reused.
 
+## 9. Room persistence and the URI event bus
+
+### 9.1 Schema
+
+[MaterialisticDatabase](app/src/main/java/io/github/mxmilkiib/materialistic/data/MaterialisticDatabase.java) is Room database version 4 with three nested entity types:
+
+- `SavedStory` in table `saved` - item ID, URL, title, time
+- `ReadStory` in table `read` - item ID
+- `Readable` in table `readable` - item ID and parsed content
+
+Migration 3 to 4 renames legacy upstream tables by creating new tables, copying rows, and dropping the old tables:
+
+- `favorite` to `saved`
+- `viewed` to `read`
+- `readability` to `readable`
+
+The entity primary keys are independent auto-generated row IDs, not HN item IDs. `itemid` has no unique constraint. Since `OnConflictStrategy.REPLACE` only replaces on a primary-key/unique conflict, inserting a new object normally creates another row rather than upserting by item ID. Some queries use `LIMIT 1`; `SavedStoriesDao.selectByItemId` does not. Strict one-row-per-item semantics are not enforced.
+
+### 9.2 DAOs and cache facade
+
+DAOs expose a mixture of LiveData, cursor, and synchronous methods. [Cache.kt](app/src/main/java/io/github/mxmilkiib/materialistic/data/android/Cache.kt) implements `LocalCache` over those DAOs. It supplies favorite/read/readability operations to UI and sync code while hiding SQL details.
+
+[FavoriteManager](app/src/main/java/io/github/mxmilkiib/materialistic/data/FavoriteManager.kt) adds higher-level behavior:
+
+- add/remove/clear saved stories
+- query favorite state
+- maintain a cursor-backed list for `FavoriteFragment`
+- export saved stories to `materialistic-export.txt` through FileProvider
+- post export notifications when notification permission is granted
+- trigger offline sync when an item is saved
+
+The export format is plain text: title, original URL, HN item URL, then a blank line between entries. It is not a structured backup format. Export has a null-query defect: the unfiltered favorites screen passes a null filter, while `FavoriteManager.export` force-unwraps the query inside the Rx chain. The error is swallowed as `Uri.EMPTY`, so exporting all favorites can silently fail rather than producing a file. Favorite clearing has different null handling: null or empty clears every saved row, while a non-empty filter deletes by SQL `LIKE` matching against the stored title rather than by item ID or URL.
+
+### 9.3 MutableLiveData<Uri> as an event bus
+
+The database object also contains a process-local `MutableLiveData<Uri>`. Events are encoded as content-like URIs such as:
+
+- `content://io.github.mxmilkiib.materialistic/saved/add/<id>`
+- `content://io.github.mxmilkiib.materialistic/saved/remove/<id>`
+- `content://io.github.mxmilkiib.materialistic/saved/clear`
+- `content://io.github.mxmilkiib.materialistic/read/<id>`
+
+These URIs are never resolved through a content provider. They are event labels only, so the hardcoded release-package authority is mostly cosmetic rather than an IPC authority. The actual provider declarations use `${applicationId}` in the manifest, although some adjacent XML metadata still hardcodes release-package authorities or component names.
+
+`setLiveValue` calls `setValue(uri)` and then immediately `setValue(null)`, making the object a one-shot event stream rather than persistent state. This happens on the main thread. Observers include item detail, story rows, favorite screens, and list fragments. Consequences:
+
+- events are process-local and not durable
+- type and item ID are encoded in path segments rather than typed data
+- consumers parse strings manually
+- a missed event is not replayed
+- database schema/state and UI events are coupled inside the database singleton
+
+## 10. Offline synchronization
+
+### 10.1 Scheduling entry points
+
+Offline sync is opt-in through `pref_saved_item_sync`, default false. Saving a favorite triggers [SyncScheduler](app/src/main/java/io/github/mxmilkiib/materialistic/data/SyncScheduler.java), a thin wrapper around [SyncDelegate.scheduleSync](app/src/main/java/io/github/mxmilkiib/materialistic/data/SyncDelegate.java). A job is constructed from offline preferences:
+
+- whether comments should sync, default true when master sync is enabled
+- whether article pages should sync, default true
+- whether readability should sync, default true
+- whether completion notifications should post, default false
+- whether sync is restricted to Wi-Fi, controlled by the `pref_offline_data` `SimpleSpinnerPreference` with values `wifi` and `default`; the default is `wifi`, meaning Wi-Fi-only
+
+The application-level Wi-Fi callback schedules sync with a null item ID. In that path `SyncDelegate` drains deferred IDs stored in the package-specific `_syncpreferences` SharedPreferences file.
+
+### 10.2 Dual scheduling mechanism
+
+There are two sync paths:
+
+1. [ItemSyncJobService](app/src/main/java/io/github/mxmilkiib/materialistic/data/ItemSyncJobService.java) using `JobScheduler`
+2. [ItemSyncService](app/src/main/java/io/github/mxmilkiib/materialistic/data/ItemSyncService.java) and `ItemSyncAdapter`, an `AbstractThreadedSyncAdapter` running in a separate `:sync` process
+
+A non-empty item ID uses `JobScheduler`. If the current connection satisfies the Wi-Fi preference, the job is given an immediate override deadline. A null/empty ID instead attempts the legacy account/sync-adapter framework. If no HN account exists, the app creates a synthetic account named `Materialistic`; otherwise it reuses the first HN account as the sync account.
+
+The legacy path is internally inconsistent. `ContentResolver.requestSync` uses `SyncContentProvider.PROVIDER_AUTHORITY`, defined as `BuildConfig.APPLICATION_ID + ".syncprovider"`. However [syncadapter.xml](app/src/main/res/xml/syncadapter.xml) declares `android:contentAuthority="io.github.mxmilkiib.materialistic.provider"` - a different authority even in release builds - and hardcodes the release account type. The requested authority/account pair therefore does not match the registered sync-adapter metadata, so the deferred-item drain path cannot be treated as working without runtime evidence or repair.
+
+`SyncDelegate.Job` serializes into both `PersistableBundle` and ordinary `Bundle` forms because of these dual mechanisms. Job IDs are the integer item ID where possible, falling back to `String.hashCode()`.
+
+### 10.3 Sync execution
+
+`SyncDelegate` uses Retrofit `Call` variants rather than the normal asynchronous Rx path. For each item it:
+
+1. removes the deferred marker
+2. records item progress
+3. optionally parses readability
+4. optionally warms article cache/archive
+5. recursively schedules child comment IDs
+
+Cache-first execution calls `cachedItem(...).execute()` synchronously. If a cached item exists, recursion continues synchronously. If it does not, the network item call is enqueued. Retrofit callbacks run through an executor that sets background thread priority and then runs inline; because OkHttp invokes callbacks on its own dispatcher threads, network recursion is effectively background work despite the executor not creating threads itself.
+
+The JobScheduler path calls `performSync` on the main thread. Therefore cache hits and the initial forced-cache `execute()` can perform disk/cache IO on the main thread, and large cached comment trees can recurse there. In debug this is exactly the kind of work StrictMode logs. In the legacy sync-adapter path, execution starts on a sync-adapter worker thread instead.
+
+Article caching differs by thread/path:
+
+- on the main thread, sync creates a hidden `CacheableWebView` and loads the article so the archive can be written
+- on a background thread, it starts [WebCacheService](app/src/main/java/io/github/mxmilkiib/materialistic/data/WebCacheService.java); service startup itself is marshalled to the main thread, where the hidden WebView can warm the cache/archive before the service stops itself. Sync immediately records article progress as 100 when starting the service, so completion does not prove that archiving finished. The service does not explicitly destroy that WebView after `stopSelf`
+
+Progress is based on immediate child count even though synchronization recurses through descendants. The source itself carries a TODO noting that progress may never reach max. A one-minute handler timeout force-stops sync work. Additional behavior to keep in mind:
+
+- recursive descendants can overcount or undercount relative to the initial maximum; cached recursion is also ordinary call-stack recursion, so very deep threads can amplify both main-thread IO and stack-depth risk
+- timeout invokes `stopSync`, but that does not cancel in-flight Retrofit calls or guarantee that already-started recursion terminates; it mainly disables future per-item entry, cancels the notification, removes the timeout message, and destroys the direct WebView if present
+- sync errors are intentionally quiet unless completion notification logic is active
+- deferred IDs are simple boolean keys in SharedPreferences, not a structured work queue
+- there is no WorkManager constraint/backoff layer and no foreground-service implementation in the manifest
+
+### 10.4 Notifications
+
+The sync notification channel is `downloads`, low importance. Sync posts progress notifications without checking `POST_NOTIFICATIONS`; on Android 13+ the app declares the permission but does not appear to contain a runtime request flow. Favorite export does check the permission before posting. As a result, notification behavior depends on system grants and may be silent even when sync notifications are enabled.
+
