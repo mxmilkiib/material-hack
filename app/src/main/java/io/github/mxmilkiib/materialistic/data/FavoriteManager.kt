@@ -117,7 +117,7 @@ class FavoriteManager @Inject constructor(
   fun export(context: Context, query: String?) {
     val appContext = context.applicationContext
     notifyExportStart(appContext)
-    Observable.defer { Observable.just(query!!) }
+    Observable.defer { Observable.just(query ?: "") }
         .map { query(it) }
         .filter { it != null && it.moveToFirst() }
         .map {
