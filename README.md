@@ -18,6 +18,8 @@ Development of Material Hack has been assisted by AI coding agents. The initial 
 
 **Source:** https://github.com/mxmilkiib/material-hack
 
+**Documentation:** [CHANGES_SINCE_FORK.md](CHANGES_SINCE_FORK.md) is the chronological ledger of changes since the fork, and [PROJECT.md](PROJECT.md) is a deep dive into the current implementation.
+
 ### Screenshots
 
 ![Light](https://raw.githubusercontent.com/mxmilkiib/material-hack/master/screenshots/theme_light.png)
