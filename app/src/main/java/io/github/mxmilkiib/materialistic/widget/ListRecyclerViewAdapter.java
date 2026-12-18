@@ -120,8 +120,8 @@ public abstract class ListRecyclerViewAdapter
         }
         holder.bind(item,
                 mHotThreshold,
-                mCardViewEnabled,
                 isSelected(item.getId()),
+                mCardViewEnabled,
                 v -> handleItemClick(item, holder),
                 v -> openItem(item));
         bindItem(holder, position);
