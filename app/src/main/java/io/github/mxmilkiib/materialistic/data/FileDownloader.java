@@ -23,7 +23,7 @@ import okio.ByteString;
 import okio.Okio;
 
 public class FileDownloader {
-    private Call.Factory mCallFactory;
+    private final Call.Factory mCallFactory;
     private final String mCacheDir;
     @Synthetic final Handler mMainHandler;
 
