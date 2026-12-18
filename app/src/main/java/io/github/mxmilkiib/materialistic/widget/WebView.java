@@ -25,10 +25,12 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebViewClient;
 
+import com.telefonica.nestedscrollwebview.NestedScrollWebView;
+
 import io.github.mxmilkiib.materialistic.AppUtils;
 import io.github.mxmilkiib.materialistic.annotation.Synthetic;
 
-public class WebView extends android.webkit.WebView {
+public class WebView extends NestedScrollWebView {
     static final String BLANK = "about:blank";
     static final String FILE = "file:///";
     private final HistoryWebViewClient mClient = new HistoryWebViewClient();

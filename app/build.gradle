@@ -96,6 +96,7 @@ dependencies {
             'androidx.preference:preference:1.2.1',
             'androidx.browser:browser:1.8.0',
             'androidx.webkit:webkit:1.11.0',
+            'com.telefonica:nestedscrollwebview:0.1.6',
             "com.google.dagger:dagger:$daggerVersion",
             "com.squareup.retrofit2:retrofit:$retrofitVersion",
             "com.squareup.retrofit2:converter-gson:$retrofitVersion",

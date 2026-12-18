@@ -57,7 +57,6 @@ import javax.inject.Named;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -90,11 +89,9 @@ public class WebFragment extends LazyLoadFragment
     private static final String PDF_MIME_TYPE = "application/pdf";
     private static final String TAG = WebFragment.class.getSimpleName();
     @Synthetic WebView mWebView;
-    private NestedScrollView mScrollView;
     @Synthetic boolean mExternalRequired = false;
     @Inject @Named(ActivityModule.HN) ItemManager mItemManager;
     @Inject PopupMenu mPopupMenu;
-    private KeyDelegate.NestedScrollViewHelper mScrollableHelper;
     private final Preferences.Observable mPreferenceObservable = new Preferences.Observable();
     private ViewGroup mFullscreenView;
     private ViewGroup mScrollViewContent;
@@ -158,7 +155,6 @@ public class WebFragment extends LazyLoadFragment
             mFragmentView = inflater.inflate(R.layout.fragment_web, container, false);
             mFullscreenView = (ViewGroup) mFragmentView.findViewById(R.id.fullscreen);
             mScrollViewContent = (ViewGroup) mFragmentView.findViewById(R.id.scroll_view_content);
-            mScrollView = (NestedScrollView) mFragmentView.findViewById(R.id.nested_scroll_view);
             mControls = (ViewSwitcher) mFragmentView.findViewById(R.id.control_switcher);
             mWebView = (WebView) mFragmentView.findViewById(R.id.web_view);
             mButtonRefresh = (ImageButton) mFragmentView.findViewById(R.id.button_refresh);
@@ -177,7 +173,6 @@ public class WebFragment extends LazyLoadFragment
         super.onViewCreated(view, savedInstanceState);
         setHasOptionsMenu(true);
         if (isNewInstance()) {
-            mScrollableHelper = new KeyDelegate.NestedScrollViewHelper(mScrollView);
             mSystemUiHelper = new AppUtils.SystemUiHelper(getActivity().getWindow());
             mSystemUiHelper.setEnabled(!getResources().getBoolean(R.bool.multi_pane));
             if (mFullscreen) {
@@ -262,31 +257,17 @@ public class WebFragment extends LazyLoadFragment
 
     @Override
     public void scrollToTop() {
-        if (mFullscreen) {
-            mWebView.pageUp(true);
-        } else {
-            mScrollableHelper.scrollToTop();
-        }
+        mWebView.pageUp(true);
     }
 
     @Override
     public boolean scrollToNext() {
-        if (mFullscreen) {
-            mWebView.pageDown(false);
-            return true;
-        } else {
-            return mScrollableHelper.scrollToNext();
-        }
+        return mWebView.pageDown(false);
     }
 
     @Override
     public boolean scrollToPrevious() {
-        if (mFullscreen) {
-            mWebView.pageUp(false);
-            return true;
-        } else {
-            return mScrollableHelper.scrollToPrevious();
-        }
+        return mWebView.pageUp(false);
     }
 
     @Override
@@ -555,12 +536,12 @@ public class WebFragment extends LazyLoadFragment
         mFullscreen = isFullscreen;
         mControls.setVisibility(isFullscreen ? VISIBLE : View.GONE);
         AppUtils.toggleWebViewZoom(mWebView.getSettings(), isFullscreen);
-        ViewGroup.LayoutParams params = mWebView.getLayoutParams();
         if (isFullscreen) {
-            mScrollView.removeView(mScrollViewContent);
-            mWebView.scrollTo(mScrollView.getScrollX(), mScrollView.getScrollY());
+            ViewGroup parent = (ViewGroup) mScrollViewContent.getParent();
+            if (parent != null) {
+                parent.removeView(mScrollViewContent);
+            }
             mFullscreenView.addView(mScrollViewContent);
-            params.height = ViewGroup.LayoutParams.MATCH_PARENT;
         } else {
             reset();
             // We'll zoom out until it returns false, which means it has min zoom level.
@@ -571,13 +552,10 @@ public class WebFragment extends LazyLoadFragment
               i++;
             }
             mFullscreenView.removeView(mScrollViewContent);
-            if (mScrollViewContent.getParent() != mScrollView) {
-                mScrollView.addView(mScrollViewContent);
+            if (mScrollViewContent.getParent() != mFragmentView) {
+                ((ViewGroup) mFragmentView).addView(mScrollViewContent, 0);
             }
-            mScrollView.post(() -> mScrollView.scrollTo(mWebView.getScrollX(), mWebView.getScrollY()));
-            params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
         }
-        mWebView.setLayoutParams(params);
     }
 
     private void showPreferences() {
