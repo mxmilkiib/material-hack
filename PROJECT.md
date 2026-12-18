@@ -540,3 +540,127 @@ Progress is based on immediate child count even though synchronization recurses 
 
 The sync notification channel is `downloads`, low importance. Sync posts progress notifications without checking `POST_NOTIFICATIONS`; on Android 13+ the app declares the permission but does not appear to contain a runtime request flow. Favorite export does check the permission before posting. As a result, notification behavior depends on system grants and may be silent even when sync notifications are enabled.
 
+## 11. Accounts, voting, replies, and submission
+
+### 11.1 Authentication model
+
+[UserServicesClient](app/src/main/java/io/github/mxmilkiib/materialistic/accounts/UserServicesClient.java) does not use an official write API because Hacker News does not provide one. It scrapes and posts HTML forms on `news.ycombinator.com` using Jsoup and the no-redirect OkHttp client.
+
+Login posts `acct`, `pw`, optional `creating`, and `goto` form fields. A 302 redirect is treated as success; HTTP 200 is parsed as a login error page. There is no persistent cookie jar or typed session object. After validation, [LoginActivity](app/src/main/java/io/github/mxmilkiib/materialistic/LoginActivity.java) stores the account in Android AccountManager with account type equal to the application ID and stores the password as the reusable AccountManager password.
+
+The active username is separately stored in SharedPreferences. Multi-account selection/add/remove UI lives in [AppUtils](app/src/main/java/io/github/mxmilkiib/materialistic/AppUtils.java). Drawer logout only clears that active-username preference; it does not remove the AccountManager account or its stored password. Account removal is a separate account-chooser operation. The Android-account integration is thin: [AccountAuthenticator](app/src/main/java/io/github/mxmilkiib/materialistic/accounts/AccountAuthenticator.java) implements `addAccount` by returning an intent to `LoginActivity`, while remaining authenticator operations inherit empty/unsupported behavior. `LoginActivity` extends a local copy of the framework authenticator-activity pattern so it can still use the app's injectable activity base class.
+
+This model is functional but brittle:
+
+- HN HTML changes can break parsing
+- credentials are stored as reusable passwords
+- form responses must be interpreted heuristically
+- debug network logging can expose credentials
+- vote/submission errors are inferred from redirects and response bodies rather than typed API errors
+
+### 11.2 Session state versus viewed state
+
+[SessionManager.kt](app/src/main/java/io/github/mxmilkiib/materialistic/data/SessionManager.kt) is not a login-session manager despite its name. It tracks viewed/read state through `LocalCache` and posts read events after marking an item viewed.
+
+There is no equivalent persistent login-session manager. The app-level account listener only clears the active username if that account no longer exists; it does not manage or invalidate a HN session. Actual HN authentication remains server/form behavior with credentials supplied on each write operation.
+
+### 11.3 Voting and replies
+
+Vote and reply requests include username and password as form fields on every operation. They do not reuse a session cookie.
+
+Story-list voting mutates local item state optimistically through `incrementScore`, `voted`, and `pendingVoted` in [HackerNewsItem.java](app/src/main/java/io/github/mxmilkiib/materialistic/data/HackerNewsItem.java#L500-L519). As noted in the story-list section, that adapter callback currently increments score even when the service reports an unsuccessful response. `ItemActivity` voting follows a different path: it only shows a toast and tints the vote button on success, without updating the item score or vote state. Comment-row voting is narrower still: it reports success/failure by toast and does not mutate the comment model or run the story-row score animation.
+
+[ComposeActivity](app/src/main/java/io/github/mxmilkiib/materialistic/ComposeActivity.java) posts replies. Drafts are stored per parent item in the `<package>_drafts` SharedPreferences file. Sending saves the current text as a draft before posting. The success callback deletes the draft whenever the service calls `onDone`, including a false/authentication-failure result; only the throwable error path retains it. Settings can clear all drafts.
+
+### 11.4 Submission
+
+[SubmitActivity](app/src/main/java/io/github/mxmilkiib/materialistic/SubmitActivity.java) handles both direct submission and shared text. It attempts to extract a trailing URL from shared text using a fuzzy regex. If the shared content itself is already a URL, it creates a temporary WebView and uses the page title callback as a suggested submission title.
+
+Submission is a two-post scrape flow:
+
+1. POST `/submit` with credentials and scrape hidden `fnid` plus the response cookie
+2. POST `/r` with `fnid`, `fnop`, title, and either URL or text
+
+A redirect to `/newest` is success. A redirect to `/item?id=...` is interpreted as an already-submitted condition carrying the existing item URI. After success the app routes back to `NewActivity` with a refresh extra.
+
+This is one of the clearest examples of the HTML-scraping architecture leaking into activity flow.
+
+## 12. Preferences, themes, typography, and layout customization
+
+### 12.1 Preference storage model
+
+[Preferences](app/src/main/java/io/github/mxmilkiib/materialistic/Preferences.java) is a static facade over SharedPreferences. Keys are string resources rather than a typed schema. Preference reads are performed directly at call sites.
+
+Preferences are organised into XML screens:
+
+- [preferences_appearance.xml](app/src/main/res/xml/preferences_appearance.xml)
+- [preferences_behaviour.xml](app/src/main/res/xml/preferences_behaviour.xml)
+- [preferences_offline.xml](app/src/main/res/xml/preferences_offline.xml)
+- quick-settings variants for appearance/comments/readability
+- [preferences_widget.xml](app/src/main/res/xml/preferences_widget.xml) for home-screen widgets
+
+[PreferencesActivity](app/src/main/java/io/github/mxmilkiib/materialistic/PreferencesActivity.java) cycles through appearance, behaviour, and offline sections using previous/next menu actions. [SettingsActivity](app/src/main/java/io/github/mxmilkiib/materialistic/SettingsActivity.java) provides section shortcuts and maintenance operations such as clearing search recents, resetting settings, and clearing drafts. Although `SettingsActivity` is exported for the `APPLICATION_PREFERENCES` action, the manifest guards it with `android.permission.WRITE_SECURE_SETTINGS`; ordinary external applications cannot hold that permission, so the exported entry point is effectively unavailable while internal navigation remains unaffected.
+
+`Preferences.Observable` watches selected keys and reports whether a key is context-changing. The context-changing set currently contains theme, story text size, comment text size, global font, global font weight, and automatic day/night. It does not include comment-specific font or comment font weight even though `ItemFragment` subscribes to those keys. Those changes therefore take the cheaper adapter-refresh path rather than recreating the typeface-aware layout inflater. Because the comment typeface is captured when the adapter attaches and creates its inflater, such changes do not fully apply to the current comment adapter until the fragment/adapter is recreated.
+
+### 12.2 Theme system
+
+The theme picker is implemented by [ThemePreference](app/src/main/java/io/github/mxmilkiib/materialistic/preference/ThemePreference.java). The registry contains 18 themes:
+
+- light
+- dark
+- black
+- sepia
+- green
+- solarized
+- solarized dark
+- violet
+- ocean
+- rose
+- monokai
+- nord
+- crimson
+- forest
+- midnight
+- sand
+- dracula
+- dark orange
+
+Themes are either `DarkSpec` or `DayNightSpec`. Day/night-capable themes use `AppTheme_DayNight` and can support automatic day/night mode. Dark-only themes use `AppTheme_Dark`. Each spec can lazily create translucent variants. Selecting a non-day/night theme disables the automatic day/night dependent preference.
+
+Theme application occurs before normal activity content setup in `ThemedActivity`. The base activity also observes theme and automatic-day/night preference changes: day/night changes update `AppCompatDelegate` immediately, and activities recreate either immediately while resumed or on the next resume after a background change. Both paths call `AppUtils.restart(activity, transition)`; despite its parameter, that helper ignores the transition flag and simply calls `recreate()`.
+
+### 12.3 Typography
+
+The app has independent typography controls for:
+
+- story list font, weight, text size, and line height
+- comment font, weight, text size, and line height
+- readability font, text size, and line height
+
+There are 14 bundled font files plus a default/system-font option. `font_options` and `font_values` in [arrays.xml](app/src/main/res/values/arrays.xml) contain 15 aligned entries. [FontCache](app/src/main/java/io/github/mxmilkiib/materialistic/FontCache.java) loads asset typefaces once per process. Font weight/style is synthesized with `Typeface.create(base, style)`; the project does not bundle separate bold or italic font files. Changing the global font rewrites `Application.TYPE_FACE`, but changing only the global font weight does not recompute that static typeface, so story-list weight changes can require process recreation even though the key is treated as context-changing.
+
+Text size values range from -2 through +4 and map to `AppTextSize_*` styles. Comment text size also supports an empty/auto value that inherits the story text size. Readability typeface and size fall back to global choices when their specific preferences are empty.
+
+### 12.4 Layout customization
+
+Appearance preferences cover more than color and font:
+
+- card or flat story-row presentation, defaulting to flat
+- compact or standard story rows, defaulting to standard; compact rows use a fixed 44dp score-column width rather than the configurable width below
+- compact title size, default 15sp with 13-17sp choices, and compact subtitle size, default 12sp with 10-14sp choices; both are further offset by the global story text-size choice
+- score-column width, default 64dp with a 44-80dp seekbar range in standard rows
+- row divider visibility, default enabled
+- card elevation, default 2dp with a 0-8dp seekbar range
+- card padding, default 8dp with none/4dp/8dp/16dp choices
+- comment indent width, default 24 with a 12-36 seekbar range, plus optional indent wrapping at depth 6, 8, 10, or 12; unlike score-column width, card elevation, and card padding, this integer is assigned directly as a pixel margin with no dp-to-px conversion, so the effective visual width is density-dependent and much narrower than 24dp on high-density screens
+- comment depth-color opacity, default 100 percent on a 0-100 seekbar
+- thread indicator visibility, default enabled
+- story/comment/readability line height, with story and comment choices of 0.9/1.0/1.2/1.5 and readability choices of 0.9/1.2/1.5/2.0
+
+These settings are read by view constructors/adapters rather than through a declarative theme-only system. Consequently layout behavior is distributed across `StoryView`, adapters, custom preference widgets, and static preference helpers.
+
+### 12.5 Launcher icons
+
+[AppIconUtils](app/src/main/java/io/github/mxmilkiib/materialistic/AppIconUtils.java) toggles the default launcher component and seven activity aliases using `PackageManager.setComponentEnabledSetting`. The available colors are orange/default, purple, green, blue, red, teal, pink, and indigo. Icon preference changes mutate package component state rather than swapping resources dynamically. The alias class names are hardcoded to the source namespace rather than derived from it, but this is not a `.debug` mismatch: the merged debug manifest still uses those same component class names even though the runtime application package gains the `.debug` suffix. `ComponentName(runtimePackage, namespaceClassName)` therefore still matches the manifest. The fragility is duplication if the namespace is ever renamed, not the current debug suffix.
+
