@@ -12,13 +12,13 @@ Forked from [Materialistic](https://github.com/hidroh/materialistic) at commit `
 - Debug build installs alongside release (applicationIdSuffix `.debug`)
 - Modernized build toolchain: compileSdk 34, targetSdk 34, Java 17, Kotlin support
 - GitHub Actions CI workflow for debug/release APK builds and tagged releases
-- 3-hour delay on master builds, self-cancel if superseded, release reuses artifacts
+- Tagged CI decodes keystore secrets, builds debug/release APKs, uploads artifacts, and creates GitHub releases
 
 ## Theming
 
-- **5 new themes** added to the theme picker (17 total):
-  - Original: Light, Dark, Black, Sepia, Green, Solarized, Solarized Dark, Violet, Ocean, Rose, Monokai, Nord
-  - New: **Crimson** (dark deep red), **Forest** (dark green), **Midnight** (dark deep blue), **Sand** (light warm desert), **Dracula** (dark purple-grey with pink accent)
+- **11 new themes** added to the theme picker (18 total):
+  - Original: Light, Dark, Black, Sepia, Green, Solarized, Solarized Dark
+  - New: **Violet**, **Ocean**, **Rose**, **Monokai**, **Nord**, **Crimson** (dark deep red), **Forest** (dark green), **Midnight** (dark deep blue), **Sand** (light warm desert), **Dracula** (dark purple-grey with pink accent), **Dark Orange**
 - Theme icons reordered intuitively: light themes first, then dark themes
 - Each theme includes alert dialog and bottom sheet dialog style overrides
 - Violet theme: item page header uses `colorPrimaryDark` (deeper purple `#3A0066`) for visual depth
@@ -38,8 +38,10 @@ Forked from [Materialistic](https://github.com/hidroh/materialistic) at commit `
 
 ## Translations
 
-- 29 languages supported with full translations: English, Spanish, Chinese (Simplified), Portuguese, French, Swedish, German, Hindi, Arabic, Bengali, Indonesian, Urdu, Polish, Russian, Japanese, Turkish, Nigerian Pidgin, Egyptian Arabic, Western Punjabi, Tagalog, Tamil, Yue Chinese, Wu Chinese, Korean, Amharic, Jamaican, Latin, Gaelic, Scots
+- 29 language resource sets supported: English, Spanish, Chinese (Simplified), Portuguese, French, Swedish, German, Hindi, Arabic, Bengali, Indonesian, Urdu, Polish, Russian, Japanese, Turkish, Nigerian Pidgin, Egyptian Arabic, Western Punjabi, Tagalog, Tamil, Yue Chinese, Wu Chinese, Korean, Amharic, Jamaican, Latin, Gaelic, Scots
 - Existing Spanish and Chinese (Simplified) translations updated with new theme names, app icon labels, compact mode preference, and plurals
+- Indonesian resources use Android's legacy `in` qualifier and are included in packaged resource configurations
+- 59 newer feature strings currently fall back to English in every non-English locale
 
 ## Typography
 
@@ -164,12 +166,14 @@ Forked from [Materialistic](https://github.com/hidroh/materialistic) at commit `
 - New `HackerNewsClientTest` with Robolectric for story fetching and item parsing
 - New `StoryListViewModelTest` for ViewModel lifecycle and LiveData observation
 - New `NetworkModuleTest`, `PreferencesTest`, and `StoryRecyclerViewAdapterVoteTest` for cache-control values, density conversion, and vote-result mutation
+- New PDF URL forwarding, filtered adapter position, favorite hydration, and Room migration regression coverage
 - `UserServicesClientTest` additions for Jsoup-based `getInputValue` and `parseLoginError`
-- All 45 unit tests passing
+- 53 JVM tests passing across 12 test classes
 
 ## Dependencies Added
 
 - `androidx.webkit:webkit:1.11.0` -- `WebViewAssetLoader` for secure asset serving
 - `org.jsoup:jsoup:1.18.1` -- HTML parsing in `UserServicesClient`
+- `net.dankito.readability4j:readability4j:1.0.8` -- local article readability extraction
 - `androidx.lifecycle:lifecycle-viewmodel-ktx` and `lifecycle-livedata-ktx` -- ViewModel/LiveData
 - `com.telefonica:nestedscrollwebview:0.1.6` -- bounded nested-scrolling WebView; 0.2.0 is source-identical but its Kotlin metadata requires a newer Kotlin compiler than this project uses

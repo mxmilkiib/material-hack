@@ -11,8 +11,8 @@ Material Hack is a fork of the dormant Materialistic Hacker News client. It rema
 Current build identity from [app/build.gradle](app/build.gradle#L5-L15):
 
 - `applicationId`: `io.github.mxmilkiib.materialistic`
-- version: `4.1.2`, version code `84`
-- `BuildConfig.LATEST_RELEASE`: `84`
+- version: `4.1.3`, version code `85`
+- `BuildConfig.LATEST_RELEASE`: `85`
 - compile SDK: 34
 - target SDK: 34
 - minimum SDK: 24
@@ -30,7 +30,7 @@ Debug builds append the `.debug` application ID suffix and `-debug` version suff
 
 ## 2. Source tree and scale
 
-At the time of writing, `app/src/main/java` contains 142 Java/Kotlin files and 20,561 lines including comments and blank lines. The practical package map is:
+At the time of writing, `app/src/main/java` contains 142 Java/Kotlin files and 20,650 lines including comments and blank lines. The practical package map is:
 
 | Area | File count | Responsibility |
 |---|---:|---|
@@ -714,7 +714,7 @@ The source tree contains the base `values` resources plus 28 locale-specific `va
 
 Coverage is not actually complete. `values/strings.xml` currently defines 347 string/plural entries; each locale file defines 288 of them. The same 59 entries are absent across all translations, mostly newer appearance, typography, swipe-feedback, compact-layout, and navigation strings. Android falls back to base English for those entries. `MissingTranslation` is suppressed in [lint.xml](lint.xml#L25), so lint does not surface the gap.
 
-There is also a packaging mismatch for Indonesian. The source directory is `values-in`, the legacy Android/Java qualifier, but [app/build.gradle](app/build.gradle#L26-L28) lists `id` in `resConfigs`. The assembled debug APK's resource configurations contain neither `in` nor `id`, so Indonesian resources are currently stripped during packaging even though they exist in source. The effective packaged language count is therefore 28 including English, not the advertised 29. This is a build-configuration correctness issue, not merely missing documentation.
+Indonesian uses Android's legacy `values-in` resource directory and the matching legacy `in` entry in [app/build.gradle](app/build.gradle#L26-L28) `resConfigs`. This pairing is intentional: Android resource packaging does not use the modern `id` qualifier for that directory. The packaged language count is therefore 29 including English.
 
 ## 14. User profiles, feedback, about, and repository integration
 
@@ -724,7 +724,7 @@ Comment submissions open [ThreadPreviewActivity](app/src/main/java/io/github/mxm
 
 [FeedbackActivity](app/src/main/java/io/github/mxmilkiib/materialistic/FeedbackActivity.java) builds a pre-filled GitHub issue URL for `mxmilkiib/material-hack`, appending device manufacturer/model, SDK level, and app version code. It opens the URL externally rather than submitting through an API.
 
-[ReleaseNotesActivity](app/src/main/java/io/github/mxmilkiib/materialistic/ReleaseNotesActivity.kt) is a dialog-themed WebView that renders the HTML in `values/non_translatable.xml`. `BaseListActivity` offers it through an update snackbar when the stored `pref_latest_release` is older than `BuildConfig.LATEST_RELEASE`; first installs are treated as already seen. The bundled release-notes HTML still describes `Material Hack 3.4-wip`, so the mechanism is active but its content is stale for version 4.1.2.
+[ReleaseNotesActivity](app/src/main/java/io/github/mxmilkiib/materialistic/ReleaseNotesActivity.kt) is a dialog-themed WebView that renders the HTML in `values/non_translatable.xml`. `BaseListActivity` offers it through an update snackbar when the stored `pref_latest_release` is older than `BuildConfig.LATEST_RELEASE`; first installs are treated as already seen. The bundled release-notes HTML currently describes `Material Hack 4.1.3`; keeping that content synchronized with `LATEST_RELEASE` is part of release preparation.
 
 The about screen and licenses/privacy content live under resources and `docs/`. They are informational rather than architectural documentation.
 
@@ -741,7 +741,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-openjdk ANDROID_HOME=/opt/android-sdk ./gradlew t
 
 `assembleDebug` has been verified successfully in this working tree. `testDebugUnitTest` has also passed.
 
-`assembleRelease` does not currently have an unsigned fallback. The release signing config always uses `KEYSTORE_FILE` or falls back to `keystore.jks` in [app/build.gradle](app/build.gradle#L35-L41), and the release build type always applies that signing config in [app/build.gradle](app/build.gradle#L50-L54). Without the keystore or environment variables, local release assembly fails. README text implying automatic unsigned local release output is stale.
+`assembleRelease` does not currently have an unsigned fallback. The release signing config always uses `KEYSTORE_FILE` or falls back to `keystore.jks` in [app/build.gradle](app/build.gradle#L35-L41), and the release build type always applies that signing config in [app/build.gradle](app/build.gradle#L50-L54). Without the keystore or environment variables, local release assembly fails.
 
 ### 15.2 ProGuard/R8 behavior
 
@@ -785,7 +785,7 @@ The only visible workflow is [build.yml](.github/workflows/build.yml). Important
 - it builds debug and release APKs, renames them to `material-hack-debug.apk` and `material-hack-release.apk`, and uploads them as artifacts with 14-day retention
 - a second job creates a GitHub release through `softprops/action-gh-release`
 
-If the keystore secret is absent, there is no unsigned-release path: Gradle still resolves the fallback `keystore.jks`, so the release build is expected to fail. The claimed delayed master build in [CHANGES_SINCE_FORK.md](CHANGES_SINCE_FORK.md) does not match the visible workflow triggers. Treat release CI as unproven until a tagged build has run successfully with the required secrets.
+If the keystore secret is absent, there is no unsigned-release path: Gradle still resolves the fallback `keystore.jks`, so the release build is expected to fail. Tagged release CI is no longer theoretical: the `v4.1.2` workflow completed successfully and the GitHub release contains both debug and release APKs. Secret expiry or rotation still has to be verified operationally on each future tagged run.
 
 ## 16. Structural debt and correctness hazards
 
@@ -852,15 +852,7 @@ Some are harmless in release-only use, but together they make the debug installa
 
 ### 16.9 Documentation drift
 
-The project has improved substantially since the fork, but not all documents have been updated at the same time. Specific drift found while writing this document:
-
-- README file/package counts are stale
-- README font/theme counts are stale
-- README and CHANGES describe translations as full even though 59 newer strings currently fall back to English in every locale
-- README implies unsigned local release fallback that does not exist
-- CHANGES describes a master-build CI delay that is not represented by the only workflow file
-- CHANGES still describes older version/theme states in places
-- release notes resources still contain older `3.4-wip` era content even though the app version is now `4.1.2`
+The project has improved substantially since the fork, but documentation is manually maintained and can lag the code. During 4.1.3 release preparation, stale source/package statistics, font/theme counts, translation completeness wording, local signing behavior, workflow behavior, and release-notes content were corrected. The remaining systemic hazard is recurrence: statistics and user-facing claims should be rechecked whenever resources, package layout, CI, or release behavior changes.
 
 ## 17. Practical guidance for future changes
 
