@@ -121,9 +121,9 @@ public class NetworkModule {
         static final Map<String, String> CACHE_ENABLED_HOSTS = new HashMap<>();
         static {
             CACHE_ENABLED_HOSTS.put(HackerNewsClient.HOST,
-                    RestServiceFactory.CACHE_CONTROL_MAX_AGE_30M);
+                    RestServiceFactory.CACHE_CONTROL_MAX_AGE_30M_VALUE);
             CACHE_ENABLED_HOSTS.put(AlgoliaClient.HOST,
-                    RestServiceFactory.CACHE_CONTROL_MAX_AGE_30M);
+                    RestServiceFactory.CACHE_CONTROL_MAX_AGE_30M_VALUE);
         }
         private final Context mContext;
 

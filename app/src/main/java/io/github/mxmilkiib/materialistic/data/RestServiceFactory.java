@@ -32,10 +32,14 @@ import retrofit2.converter.gson.GsonConverterFactory;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
 public interface RestServiceFactory {
-    String CACHE_CONTROL_FORCE_CACHE = "Cache-Control: only-if-cached, max-stale=" + Integer.MAX_VALUE;
-    String CACHE_CONTROL_FORCE_NETWORK = "Cache-Control: no-cache";
-    String CACHE_CONTROL_MAX_AGE_30M = "Cache-Control: max-age=" + (30 * 60);
-    String CACHE_CONTROL_MAX_AGE_24H = "Cache-Control: max-age=" + (24 * 60 * 60);
+    String CACHE_CONTROL_FORCE_CACHE_VALUE = "only-if-cached, max-stale=" + Integer.MAX_VALUE;
+    String CACHE_CONTROL_FORCE_NETWORK_VALUE = "no-cache";
+    String CACHE_CONTROL_MAX_AGE_30M_VALUE = "max-age=" + (30 * 60);
+    String CACHE_CONTROL_MAX_AGE_24H_VALUE = "max-age=" + (24 * 60 * 60);
+    String CACHE_CONTROL_FORCE_CACHE = "Cache-Control: " + CACHE_CONTROL_FORCE_CACHE_VALUE;
+    String CACHE_CONTROL_FORCE_NETWORK = "Cache-Control: " + CACHE_CONTROL_FORCE_NETWORK_VALUE;
+    String CACHE_CONTROL_MAX_AGE_30M = "Cache-Control: " + CACHE_CONTROL_MAX_AGE_30M_VALUE;
+    String CACHE_CONTROL_MAX_AGE_24H = "Cache-Control: " + CACHE_CONTROL_MAX_AGE_24H_VALUE;
 
     RestServiceFactory rxEnabled(boolean enabled);
 
