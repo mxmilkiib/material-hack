@@ -346,7 +346,14 @@ class HackerNewsItem implements Item {
             case COMMENT_TYPE:
                 return getItemUrl(getId());
             default:
-                return TextUtils.isEmpty(url) ? getItemUrl(getId()) : url;
+                if (TextUtils.isEmpty(url)) {
+                    return getItemUrl(getId());
+                }
+                // Upgrade plaintext HTTP since cleartext traffic is blocked
+                // app-wide; long-tail http URLs on HN almost universally
+                // predate TLS everywhere
+                return url.regionMatches(true, 0, "http://", 0, 7)
+                        ? "https://" + url.substring(7) : url;
         }
     }
 

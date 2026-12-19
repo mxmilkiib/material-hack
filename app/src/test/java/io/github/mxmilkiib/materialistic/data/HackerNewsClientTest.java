@@ -60,4 +60,33 @@ public class HackerNewsClientTest {
         assertEquals("30", result[2].getId());
         assertEquals(3, result[2].rank);
     }
+
+    @Test
+    public void getUrlUpgradesCleartextHttp() {
+        HackerNewsItem item = new HackerNewsItem(1);
+        item.populate(storyInfo("http://www.example.com/story"));
+        assertEquals("https://www.example.com/story", item.getUrl());
+    }
+
+    @Test
+    public void getUrlLeavesHttpsUntouched() {
+        HackerNewsItem item = new HackerNewsItem(1);
+        item.populate(storyInfo("https://www.example.com/story"));
+        assertEquals("https://www.example.com/story", item.getUrl());
+    }
+
+    @Test
+    public void getUrlUpgradeIsCaseInsensitive() {
+        HackerNewsItem item = new HackerNewsItem(1);
+        item.populate(storyInfo("HTTP://www.example.com/story"));
+        assertEquals("https://www.example.com/story", item.getUrl());
+    }
+
+    private static Item storyInfo(String url) {
+        Item info = mock(Item.class);
+        org.mockito.Mockito.when(info.getParent()).thenReturn("0");
+        org.mockito.Mockito.when(info.getRawType()).thenReturn(WebItem.STORY_TYPE);
+        org.mockito.Mockito.when(info.getRawUrl()).thenReturn(url);
+        return info;
+    }
 }
