@@ -646,7 +646,11 @@ public class StoryRecyclerViewAdapter extends
 
         @Override
         public void onResponse(@Nullable Item response) {
-            if (mAdapter.get() != null && mAdapter.get().isAttached() && response != null) {
+            if (response == null) {
+                resetRevision();
+                return;
+            }
+            if (mAdapter.get() != null && mAdapter.get().isAttached()) {
                 mPartialItem.populate(response);
                 mAdapter.get().onItemLoaded(mPartialItem, mFavoriteRevision);
             }
@@ -654,7 +658,16 @@ public class StoryRecyclerViewAdapter extends
 
         @Override
         public void onError(String errorMessage) {
-            // do nothing
+            resetRevision();
+        }
+
+        private void resetRevision() {
+            // revision 0 only means a fetch is in flight, so a failure that
+            // leaves it there would suppress retries forever. Resetting to
+            // pristine lets the next bind or refresh try again
+            if (mPartialItem.getLocalRevision() == 0) {
+                mPartialItem.setLocalRevision(-1);
+            }
         }
     }
 

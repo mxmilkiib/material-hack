@@ -316,7 +316,11 @@ public abstract class ItemRecyclerViewAdapter<VH extends ItemRecyclerViewAdapter
 
         @Override
         public void onResponse(@Nullable Item response) {
-            if (mAdapter.get() != null && mAdapter.get().isAttached() && response != null) {
+            if (response == null) {
+                resetRevision();
+                return;
+            }
+            if (mAdapter.get() != null && mAdapter.get().isAttached()) {
                 mPartialItem.populate(response);
                 mAdapter.get().onItemLoaded(mPosition, mPartialItem);
             }
@@ -324,7 +328,15 @@ public abstract class ItemRecyclerViewAdapter<VH extends ItemRecyclerViewAdapter
 
         @Override
         public void onError(String errorMessage) {
-            // do nothing
+            resetRevision();
+        }
+
+        private void resetRevision() {
+            // revision 0 only means a fetch is in flight, so a failure that
+            // leaves it there would suppress retries forever
+            if (mPartialItem.getLocalRevision() == 0) {
+                mPartialItem.setLocalRevision(-1);
+            }
         }
     }
 
