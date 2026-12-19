@@ -17,8 +17,14 @@
 
 package io.github.mxmilkiib.materialistic;
 
+import android.Manifest;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.appcompat.app.ActionBar;
 import androidx.preference.PreferenceFragmentCompat;
@@ -112,6 +118,12 @@ public class PreferencesActivity extends ThemedActivity {
     public static class SettingsFragment extends PreferenceFragmentCompat
             implements SharedPreferences.OnSharedPreferenceChangeListener {
 
+        private final ActivityResultLauncher<String> mNotificationPermissionLauncher =
+                registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                    // Nothing to undo either way: sync notifications degrade
+                    // silently when the permission stays denied
+                });
+
         @Override
         public void onCreate(Bundle savedInstanceState) {
             super.onCreate(savedInstanceState);
@@ -142,6 +154,16 @@ public class PreferencesActivity extends ThemedActivity {
             if (getString(R.string.pref_app_icon).equals(key)) {
                 AppIconUtils.applyIcon(getContext(),
                         sharedPreferences.getString(key, getString(R.string.pref_app_icon_value_default)));
+            }
+            if (getString(R.string.pref_offline_notification).equals(key) &&
+                    sharedPreferences.getBoolean(key, false) &&
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    ContextCompat.checkSelfPermission(requireContext(),
+                            Manifest.permission.POST_NOTIFICATIONS) !=
+                            PackageManager.PERMISSION_GRANTED) {
+                // The feature is useless without the runtime permission on
+                // Android 13+, so enabling it is the moment to ask
+                mNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
             }
         }
     }
