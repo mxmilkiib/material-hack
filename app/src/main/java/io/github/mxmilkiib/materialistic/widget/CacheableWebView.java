@@ -109,6 +109,7 @@ public class CacheableWebView extends WebView {
         webSettings.setLoadWithOverviewMode(true);
         webSettings.setUseWideViewPort(true);
         webSettings.setJavaScriptEnabled(true);
+        webSettings.setDomStorageEnabled(true);
     }
 
     private String getCacheableUrl(String url) {
