@@ -38,7 +38,11 @@ import io.reactivex.rxjava3.core.Scheduler;
 import io.reactivex.rxjava3.disposables.Disposable;
 
 public class AdBlocker {
-    private static final String AD_HOSTS_FILE = "pgl.yoyo.org.txt";
+    // pgl.yoyo.org.txt is the upstream ad hosts file, kept pristine so it can
+    // be diffed and refreshed wholesale. cmp-hosts.txt is maintained here and
+    // carries consent-management vendors whose banners never render when
+    // their loader scripts fail to arrive
+    private static final String[] HOSTS_FILES = {"pgl.yoyo.org.txt", "cmp-hosts.txt"};
     private static final Set<String> AD_HOSTS = Collections.synchronizedSet(new HashSet<>());
     private static Disposable mInitDisposable;
 
@@ -61,11 +65,13 @@ public class AdBlocker {
 
     @WorkerThread
     private static void loadFromAssets(Context context) throws IOException {
-        try (InputStream stream = context.getAssets().open(AD_HOSTS_FILE);
-             BufferedSource buffer = Okio.buffer(Okio.source(stream))) {
-            String line;
-            while ((line = buffer.readUtf8Line()) != null) {
-                AD_HOSTS.add(line);
+        for (String file : HOSTS_FILES) {
+            try (InputStream stream = context.getAssets().open(file);
+                 BufferedSource buffer = Okio.buffer(Okio.source(stream))) {
+                String line;
+                while ((line = buffer.readUtf8Line()) != null) {
+                    AD_HOSTS.add(line);
+                }
             }
         }
     }
