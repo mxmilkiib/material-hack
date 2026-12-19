@@ -51,6 +51,9 @@ import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.lang.ref.WeakReference;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -347,10 +350,7 @@ public class WebFragment extends LazyLoadFragment
                 if (pdfBridge == null) {
                     return;
                 }
-                String response = pdfBridge.handleMessage(message.getData());
-                if (response != null) {
-                    port.postMessage(new WebMessage(response));
-                }
+                pdfBridge.handleMessageAsync(message.getData(), port);
             }
         });
         mWebView.postWebMessage(
@@ -703,11 +703,33 @@ public class WebFragment extends LazyLoadFragment
         private @Nullable RandomAccessFile mRandomAccessFile;
         private @Nullable Callbacks mCallback;
         private final Handler mHandler;
+        // Chunk reads and file access are confined to this thread so large PDFs
+        // do not jank the main thread. Serial order keeps the seekable file consistent.
+        private final ExecutorService mExecutor = Executors.newSingleThreadExecutor();
 
         PdfBridge(String filePath, @Nullable Callbacks callback) {
             mFile = new File(filePath);
             mCallback = callback;
             mHandler = new Handler(Looper.getMainLooper());
+        }
+
+        void handleMessageAsync(String json, WebMessagePort port) {
+            try {
+                mExecutor.execute(() -> {
+                    String response = handleMessage(json);
+                    if (response != null) {
+                        mHandler.post(() -> {
+                            try {
+                                port.postMessage(new WebMessage(response));
+                            } catch (IllegalStateException e) {
+                                // Port already closed during teardown, response is moot
+                            }
+                        });
+                    }
+                });
+            } catch (RejectedExecutionException e) {
+                // Bridge already cleaned up, message is moot
+            }
         }
 
         @Nullable
@@ -774,12 +796,20 @@ public class WebFragment extends LazyLoadFragment
 
         void cleanUp() {
             mCallback = null;
+            // Close on the executor so pending reads finish first, then retire it
             try {
-                if (mRandomAccessFile != null) {
-                    mRandomAccessFile.close();
-                }
-            } catch (IOException e) {
-                Log.e(TAG, "Failed to close PDF file", e);
+                mExecutor.execute(() -> {
+                    try {
+                        if (mRandomAccessFile != null) {
+                            mRandomAccessFile.close();
+                        }
+                    } catch (IOException e) {
+                        Log.e(TAG, "Failed to close PDF file", e);
+                    }
+                    mExecutor.shutdown();
+                });
+            } catch (RejectedExecutionException e) {
+                // Already shut down
             }
         }
 
