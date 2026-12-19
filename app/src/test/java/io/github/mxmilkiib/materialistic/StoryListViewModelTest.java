@@ -134,4 +134,17 @@ public class StoryListViewModelTest {
         assertEquals("after refresh, second array becomes current", updated, received[0].second);
         assertEquals("after refresh, initial array becomes previous", initial, received[0].first);
     }
+
+    @Test
+    public void getStoriesFailureEmitsNullItems() {
+        when(itemManager.getStories(anyString(), anyInt())).thenReturn(null);
+
+        final Pair<?, ?>[] received = new Pair[1];
+        viewModel.getStories("top", ItemManager.MODE_DEFAULT)
+                .observeForever(pair -> received[0] = pair);
+        ShadowLooper.shadowMainLooper().idle();
+
+        assertNotNull("failure should still emit rather than stay silent", received[0]);
+        assertNull("failure emission should carry null current items", received[0].second);
+    }
 }

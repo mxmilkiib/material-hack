@@ -109,11 +109,15 @@ public class HackerNewsClient implements ItemManager, UserManager {
 
     @Override
     public Item[] getStories(String filter, @CacheMode int cacheMode) {
+        // null signals total failure rather than a legitimately empty list,
+        // so callers can show an error instead of collapsing to no data
+        final int[] ids;
         try {
-            return toItems(getStoriesCall(filter, cacheMode).execute().body());
+            ids = getStoriesCall(filter, cacheMode).execute().body();
         } catch (IOException e) {
-            return new Item[0];
+            return null;
         }
+        return ids != null ? toItems(ids) : null;
     }
 
     @Override

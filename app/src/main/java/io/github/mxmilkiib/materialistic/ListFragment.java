@@ -207,9 +207,10 @@ public class ListFragment extends BaseListFragment {
             if (itemLists.first != null) {
                 onItemsLoaded(itemLists.first);
             }
-            if (itemLists.second != null) {
-                onItemsLoaded(itemLists.second);
-            }
+            // a null current list is the fetch-failure signal, which
+            // onItemsLoaded turns into the error view or a toast over
+            // stale content
+            onItemsLoaded(itemLists.second);
         });
     }
 

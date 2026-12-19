@@ -30,7 +30,9 @@ public class StoryListViewModel extends ViewModel {
                 Observable.fromCallable(() -> mItemManager.getStories(filter, cacheMode))
                         .subscribeOn(mIoThreadScheduler)
                         .observeOn(AndroidSchedulers.mainThread())
-                        .subscribe(this::setItems, throwable -> { /* keep LiveData silent on error */ })
+                        // a null result errors the callable chain, so both
+                        // failure routes funnel here as a null-items emission
+                        .subscribe(this::setItems, throwable -> setItems(null))
             );
         }
         return mItems;
@@ -44,7 +46,7 @@ public class StoryListViewModel extends ViewModel {
             Observable.fromCallable(() -> mItemManager.getStories(filter, cacheMode))
                     .subscribeOn(mIoThreadScheduler)
                     .observeOn(AndroidSchedulers.mainThread())
-                    .subscribe(this::setItems, throwable -> { /* keep LiveData silent on error */ })
+                    .subscribe(this::setItems, throwable -> setItems(null))
         );
     }
 

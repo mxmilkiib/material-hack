@@ -68,11 +68,15 @@ public class AlgoliaClient implements ItemManager {
 
     @Override
     public Item[] getStories(String filter, @CacheMode int cacheMode) {
+        // null signals total failure; a successful search can still be
+        // legitimately empty
+        final AlgoliaHits hits;
         try {
-            return toItems(search(filter).execute().body());
+            hits = search(filter).execute().body();
         } catch (IOException e) {
-            return new Item[0];
+            return null;
         }
+        return hits != null ? toItems(hits) : null;
     }
 
     @Override

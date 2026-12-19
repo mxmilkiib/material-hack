@@ -77,7 +77,7 @@ public interface ItemManager {
      * Gets array of stories
      * @param filter       filter of stories to fetch
      * @param cacheMode    cache mode
-     * @return  array of stories
+     * @return  array of stories, or null if they could not be fetched at all
      */
     @WorkerThread
     Item[] getStories(String filter, @CacheMode int cacheMode);
