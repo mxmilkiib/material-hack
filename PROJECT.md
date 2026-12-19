@@ -30,7 +30,7 @@ Debug builds append the `.debug` application ID suffix and `-debug` version suff
 
 ## 2. Source tree and scale
 
-At the time of writing, `app/src/main/java` contains 142 Java/Kotlin files and 20,650 lines including comments and blank lines. The practical package map is:
+At the time of writing, `app/src/main/java` contains 138 Java/Kotlin files and 20,697 lines including comments and blank lines. The practical package map is:
 
 | Area | File count | Responsibility |
 |---|---:|---|
@@ -38,7 +38,7 @@ At the time of writing, `app/src/main/java` contains 142 Java/Kotlin files and 2
 | `accounts` | 5 | HN form client, account authenticator, user service interface |
 | `annotation` | 2 | source-retention annotations such as `Synthetic` and `PublicApi` |
 | `appwidget` | 5 | home-screen widget provider, service, configuration, refresh job |
-| `data` | 27 direct, 28 recursive | API clients, item models, Room, sync, local cache, providers |
+| `data` | 23 direct, 24 recursive | API clients, item models, Room, sync, local cache, providers |
 | `data/android` | 1 | Android-backed `LocalCache` implementation |
 | `ktx` | 1 | Kotlin extension helpers |
 | `preference` | 7 | custom preference widgets and theme preference implementation |
@@ -152,7 +152,7 @@ Other entry points:
 - home-screen widget rows into item detail
 - toolbar/system search into [SearchActivity](app/src/main/java/io/github/mxmilkiib/materialistic/SearchActivity.java)
 
-The shortcut XML hardcodes the release package as `targetPackage`, so shortcut intents are not adjusted for the `.debug` application ID.
+The shortcut XML hardcodes the release package as `targetPackage` in main, while a debug overlay in `app/src/debug/res/xml/shortcuts.xml` substitutes the `.debug` application ID, so shortcut intents resolve per variant.
 
 ### 5.2 Section activities
 
@@ -189,7 +189,7 @@ The drawer is not a source of truth for app state. It is a navigation shell dupl
 
 The observer in `ListFragment` processes both non-null pair elements in order. On a refresh this means the old list is applied once and the new list is then applied. That double application is part of how the adapter reconstructs a diff baseline, even though it is not an explicit state machine.
 
-The view model intentionally suppresses errors and does not emit an error state. In practice the blocking HN and Algolia implementations also convert IO failures and null response bodies into empty arrays, so the null-response error-view branch in `ListFragment` is effectively unreachable with the current managers. Failed refreshes generally leave stale content or produce an empty list rather than a typed network error. If an initial load does throw before any value is emitted, `refreshStories` continues to no-op because it requires an existing LiveData value.
+Fetch failure funnels into a null-items emission: the HN blocking implementation returns null rather than an empty array on IO failure or a null body, and thrown errors in the callable chain land in the same null path. `ListFragment` treats a null second element as an error, showing the error view when the adapter is empty and leaving stale content in place otherwise. The Algolia implementation still converts IO failures into empty arrays, so search-list failures can still masquerade as legitimately empty results. If an initial load does throw before any value is emitted, `refreshStories` continues to no-op because it requires an existing LiveData value.
 
 ### 6.2 Cache-mode semantics
 
@@ -216,7 +216,7 @@ Important implications:
 
 - there is one network call for the ID list plus one call per visible story shell
 - HTTP caching is essential, not incidental
-- failed hydration leaves `localRevision` at `0`; the base adapter does not endlessly retry that row
+- failed hydration resets `localRevision` to `-1`; the row retries when a later binding pass reaches it, but failure alone does not trigger binding, so a stuck row still needs a scroll or refresh to retry
 - `HackerNewsItem` is simultaneously API model and mutable presentation state
 
 Refresh highlighting is narrower than the preference name suggests. `setUpdated` compares old and new lists and records inserted stories plus upward rank moves. Because fresh list entries are shells, it does not meaningfully diff score or comment-count changes. The highlight means "newly inserted" or "promoted", not a full content-change diff. Contiguous insertion batches are counted row by row, so the new-story count includes every inserted shell.
@@ -274,7 +274,7 @@ Despite the class comment mentioning Wi-Fi, there is no Wi-Fi check in the imple
 
 ### 7.3 Comment tree representation
 
-`HackerNewsItem.getKidItems()` constructs child shells lazily in [HackerNewsItem.java](app/src/main/java/io/github/mxmilkiib/materialistic/data/HackerNewsItem.java#L379-L400), assigning level, rank, and previous/next sibling IDs. `getNeighbour(...)` interprets these links for four-direction thread navigation. These relationships are the basis for keyboard/volume-key navigation.
+`HackerNewsItem.getKidItems()` constructs child shells lazily in [HackerNewsItem.java](app/src/main/java/io/github/mxmilkiib/materialistic/data/HackerNewsItem.java#L379-L400), assigning level, rank, and previous/next sibling IDs. For polls, option IDs from `parts` merge ahead of the comment kids in display order, so poll options hydrate through the same pipeline and appear at the top of the thread; their rows carry vote tallies instead of a reply action. `getNeighbour(...)` interprets these links for four-direction thread navigation. These relationships are the basis for keyboard/volume-key navigation.
 
 Comment screens select one of two presentation modes using `pref_comment_display`:
 
@@ -333,11 +333,11 @@ PDF rendering is not delegated to an external viewer. A WebView download listene
 - `getChunk` reads a byte range through `RandomAccessFile` and returns base64
 - `onLoad` and `onFailure` post callbacks back to the main thread
 
-This avoids a JavaScript-interface attack surface but makes binary rendering depend on WebView messaging and base64 overhead. Chunk reading uses `RandomAccessFile.readFully(...)` and clamps the requested end offset to the file size, so short reads and terminal partial chunks do not truncate data. Negative, empty, or begin-after-EOF ranges still return an empty string.
+This avoids a JavaScript-interface attack surface but makes binary rendering depend on WebView messaging and base64 overhead. Chunk reading uses `RandomAccessFile.readFully(...)` and clamps the requested end offset to the file size, so short reads and terminal partial chunks do not truncate data. Negative, empty, or begin-after-EOF ranges still return an empty string. Message handling runs on a serialized single-thread executor rather than the WebView callback thread: file IO stays off the main thread for large PDFs, serial order keeps the seekable file consistent, and responses post back to the main thread for port delivery.
 
 ### 7.8 WebView caching and archives
 
-The custom [WebView](app/src/main/java/io/github/mxmilkiib/materialistic/widget/WebView.java) subclass contains a reload/history workaround: it can load `about:blank` first and then the pending URL in `onPageFinished`, preventing unwanted history accumulation.
+The custom [WebView](app/src/main/java/io/github/mxmilkiib/materialistic/widget/WebView.java) subclass contains a reload/history workaround: it can load `about:blank` first and then the pending URL in `onPageFinished`, preventing unwanted history accumulation. An explicit reload-sequence state machine drives visibility and history clearing rather than exact URL matching, since server-side redirects (notably `www.youtube.com` to `m.youtube.com`) mean the reported URL can differ from the pending one; exact matching previously left the view permanently invisible for redirecting sites.
 
 [CacheableWebView](app/src/main/java/io/github/mxmilkiib/materialistic/widget/CacheableWebView.java) extends this with `.mht` web-archive behavior:
 
@@ -356,12 +356,12 @@ The model hierarchy is deliberately small but overloaded:
 - [WebItem](app/src/main/java/io/github/mxmilkiib/materialistic/data/WebItem.java) is the parcelable display contract needed by detail screens: title, URL, type, author/time formatting, favorite state, and ID.
 - [Item](app/src/main/java/io/github/mxmilkiib/materialistic/data/Item.java) extends that contract with hydration, tree relationships, comment state, vote state, rank, revision, collapse state, and mutable display state.
 - [HackerNewsItem](app/src/main/java/io/github/mxmilkiib/materialistic/data/HackerNewsItem.java) is the only network-backed `Item` implementation. It represents stories, jobs, polls, and comments.
-- [Favorite](app/src/main/java/io/github/mxmilkiib/materialistic/data/Favorite.java) is a lightweight `WebItem` projection of a saved Room row. It is always treated as a story even though the saved item may originally have been another type.
+- [Favorite](app/src/main/java/io/github/mxmilkiib/materialistic/data/Favorite.java) is a lightweight `WebItem` projection of a saved Room row. Since schema version 6 it carries the saved item type, so jobs and polls keep their proper treatment; rows saved before then fall back to story.
 - [UserItem](app/src/main/java/io/github/mxmilkiib/materialistic/data/UserItem.java) implements the parcelable user-profile contract and converts submitted IDs into item shells.
 
 The `Favorite`/`WebItem` distinction is not merely taxonomic. `Favorite` does not implement `Item`, so detail screens must treat incoming parcels as `WebItem` rather than the richer hydration contract. [ItemActivity](app/src/main/java/io/github/mxmilkiib/materialistic/ItemActivity.java) and [WebFragment](app/src/main/java/io/github/mxmilkiib/materialistic/WebFragment.java) both read parcelable items through the `WebItem` type, preserving saved-story parcels on Android 13+ typed parcelable reads. Saved items still need asynchronous hydration through the normal item pipeline because the lightweight `Favorite` projection lacks comments, score, and tree state.
 
-`HackerNewsItem.localRevision` is hydration state. New shells start at `-1`, meaning content is missing. Adapters set revision `0` when a fetch starts and `populate(...)` sets it to `1` on success. A failed fetch therefore remains at `0`: not empty enough to fetch again, but not populated enough to bind. `StoryRecyclerViewAdapter` tracks favorite invalidation separately through adapter-local, item-ID-keyed favorite records and a favorite generation. Hydration requests carry the generation current when the fetch began; stale pre-clear responses cannot resurrect pre-clear favorite state, while database-derived favorite state remains authoritative when the adapter has no newer local record.
+`HackerNewsItem.localRevision` is hydration state. New shells start at `-1`, meaning content is missing. Adapters set revision `0` when a fetch starts and `populate(...)` sets it to `1` on success. A failed fetch resets revision to `-1` so later binding passes retry rather than sticking at the in-flight marker. `StoryRecyclerViewAdapter` tracks favorite invalidation separately through adapter-local, item-ID-keyed favorite records and a favorite generation. Hydration requests carry the generation current when the fetch began; stale pre-clear responses cannot resurrect pre-clear favorite state, while database-derived favorite state remains authoritative when the adapter has no newer local record.
 
 ### 8.2 HackerNewsClient
 
@@ -420,7 +420,7 @@ Release builds disable HTTP body logging. Debug builds can log sensitive form po
 4. stores parsed content
 5. emits empty content on parse/fetch failure rather than propagating a rich error
 
-A two-argument `@WorkerThread` overload also exists, but production sync uses the callback overload. The worker overload should not be assumed to block until parsing completes: the Retrofit Rx call adapter is created with an IO scheduler, so the network portion can continue asynchronously after `subscribe()` returns.
+The two-argument `@WorkerThread` overload is what production sync uses; the callback overload serves `WebFragment`. The worker overload should not be assumed to block until parsing completes: although it subscribes and observes on trampoline schedulers, the Retrofit Rx call adapter is created with an IO scheduler, so the network portion runs asynchronously after `subscribe()` returns. Sync therefore kicks parsing off rather than awaiting it; in practice parsing lands in cache long before the enclosing job finishes.
 
 ### 8.6 File downloads
 
@@ -432,9 +432,9 @@ Canonical-path validation canonicalizes the cache root and enforces a separator 
 
 ### 9.1 Schema
 
-[MaterialisticDatabase](app/src/main/java/io/github/mxmilkiib/materialistic/data/MaterialisticDatabase.java) is Room database version 5 with three nested entity types:
+[MaterialisticDatabase](app/src/main/java/io/github/mxmilkiib/materialistic/data/MaterialisticDatabase.java) is Room database version 6 with three nested entity types:
 
-- `SavedStory` in table `saved` - item ID, URL, title, time
+- `SavedStory` in table `saved` - item ID, URL, title, time, and item type (story, job, or poll; rows saved before version 6 carry a null type and are treated as stories)
 - `ReadStory` in table `read` - item ID
 - `Readable` in table `readable` - item ID and parsed content
 
@@ -445,6 +445,8 @@ Migration 3 to 4 renames legacy upstream tables by creating new tables, copying 
 - `readability` to `readable`
 
 Migration 4 to 5 deduplicates legacy rows before adding unique `itemid` indices. For duplicate non-null item IDs it retains the highest `_id`, approximating newest-write-wins under the old schema, and removes older duplicates. The entity primary keys remain independent auto-generated row IDs, but the unique item-ID indices make `OnConflictStrategy.REPLACE` an item-level upsert. As usual for SQLite unique indices, multiple null item IDs would be permitted, although normal app writes use non-null HN item IDs.
+
+Migration 5 to 6 adds the nullable `type` column to `saved`, letting favorited jobs and polls keep their proper type instead of masquerading as stories.
 
 ### 9.2 DAOs and cache facade
 
@@ -470,7 +472,7 @@ The database object also contains a process-local `MutableLiveData<Uri>`. Events
 - `content://io.github.mxmilkiib.materialistic/saved/clear`
 - `content://io.github.mxmilkiib.materialistic/read/<id>`
 
-These URIs are never resolved through a content provider. They are event labels only, so the hardcoded release-package authority is mostly cosmetic rather than an IPC authority. The actual provider declarations use `${applicationId}` in the manifest, although some adjacent XML metadata still hardcodes release-package authorities or component names.
+These URIs are never resolved through a content provider. They are event labels only, so the hardcoded release-package authority is mostly cosmetic rather than an IPC authority. The actual provider declarations use `${applicationId}` in the manifest, and adjacent XML metadata resolves per variant through `${applicationId}` placeholders or debug overlays.
 
 `setLiveValue` calls `setValue(uri)` and then immediately `setValue(null)`, making the object a one-shot event stream rather than persistent state. This happens on the main thread. Observers include item detail, story rows, favorite screens, and list fragments. Consequences:
 
@@ -494,49 +496,41 @@ Offline sync is opt-in through `pref_saved_item_sync`, default false. Saving a f
 
 The application-level Wi-Fi callback schedules sync with a null item ID. In that path `SyncDelegate` drains deferred IDs stored in the package-specific `_syncpreferences` SharedPreferences file.
 
-### 10.2 Dual scheduling mechanism
+### 10.2 JobScheduler scheduling
 
-There are two sync paths:
+All sync runs through [ItemSyncJobService](app/src/main/java/io/github/mxmilkiib/materialistic/data/ItemSyncJobService.java) on `JobScheduler`; the legacy account/sync-adapter framework, its sync service, the stub content provider, and `WebCacheService` were removed in the 4.1.5 consolidation. Two kinds of jobs share the service:
 
-1. [ItemSyncJobService](app/src/main/java/io/github/mxmilkiib/materialistic/data/ItemSyncJobService.java) using `JobScheduler`
-2. [ItemSyncService](app/src/main/java/io/github/mxmilkiib/materialistic/data/ItemSyncService.java) and `ItemSyncAdapter`, an `AbstractThreadedSyncAdapter` running in a separate `:sync` process
+1. per-item jobs, whose job ID is the integer item ID where possible, falling back to `String.hashCode()`
+2. a deferred-item drain, which carries no item ID and uses the reserved job ID `Integer.MAX_VALUE`, far above any real Hacker News item ID
 
-A non-empty item ID uses `JobScheduler`. If the current connection satisfies the Wi-Fi preference, the job is given an immediate override deadline. A null/empty ID instead attempts the legacy account/sync-adapter framework. If no HN account exists, the app creates a synthetic account named `Materialistic`; otherwise it reuses the first HN account as the sync account.
+If the current connection satisfies the Wi-Fi preference, the job is given an immediate override deadline. `SyncDelegate.Job` serializes into a `PersistableBundle`.
 
-The legacy path is internally inconsistent. `ContentResolver.requestSync` uses `SyncContentProvider.PROVIDER_AUTHORITY`, defined as `BuildConfig.APPLICATION_ID + ".syncprovider"`. However [syncadapter.xml](app/src/main/res/xml/syncadapter.xml) declares `android:contentAuthority="io.github.mxmilkiib.materialistic.provider"` - a different authority even in release builds - and hardcodes the release account type. The requested authority/account pair therefore does not match the registered sync-adapter metadata, so the deferred-item drain path cannot be treated as working without runtime evidence or repair.
-
-`SyncDelegate.Job` serializes into both `PersistableBundle` and ordinary `Bundle` forms because of these dual mechanisms. Job IDs are the integer item ID where possible, falling back to `String.hashCode()`.
+The drain exists because constraints can only be set at scheduling time: when a per-item job runs without a satisfying connection it re-marks the item in `_syncpreferences` instead of fetching. The application-level Wi-Fi callback then schedules the empty-ID drain job, which completes synchronously inside `onStartJob` (returning false) after rescheduling each deferred ID as a normal per-item job.
 
 ### 10.3 Sync execution
 
-`SyncDelegate` uses Retrofit `Call` variants rather than the normal asynchronous Rx path. For each item it:
+For per-item jobs the service keeps a `SyncDelegate` per job ID, subscribes a completion-token listener that calls `jobFinished`, and returns true. `onStopJob` calls `stopSync` on the delegate and returns true so the system reschedules.
+
+`SyncDelegate` runs the whole tree on a serialized single-thread executor. Fetches are synchronous Retrofit `Call.execute()` on that thread: cache-first through `cachedItem`, falling back to `networkItem` for misses. Recursion is ordinary synchronous recursion within the executor thread, so cache IO never touches the main thread. For each item it:
 
 1. removes the deferred marker
 2. records item progress
 3. optionally parses readability
 4. optionally warms article cache/archive
-5. recursively schedules child comment IDs
+5. recursively syncs child comment IDs and, for polls, option IDs
 
-Cache-first execution calls `cachedItem(...).execute()` synchronously. If a cached item exists, recursion continues synchronously. If it does not, the network item call is enqueued. Retrofit callbacks run through an executor that sets background thread priority and then runs inline; because OkHttp invokes callbacks on its own dispatcher threads, network recursion is effectively background work despite the executor not creating threads itself.
+Article cache/archive warming is the one piece that cannot leave the main thread, since WebViews are main-thread objects: the executor posts hidden `CacheableWebView` creation to the main thread handler, and the WebView is destroyed when sync stops. Cancellation is real rather than advisory: `stopSync` sets a stopped flag checked before each recursion step, cancels the in-flight Retrofit call, shuts down the executor, destroys the WebView, cancels the notification, and clears the timeout message. A five-minute handler timeout abandons work through the same path while still reporting completion to the scheduler.
 
-The JobScheduler path calls `performSync` on the main thread. Therefore cache hits and the initial forced-cache `execute()` can perform disk/cache IO on the main thread, and large cached comment trees can recurse there. In debug this is exactly the kind of work StrictMode logs. In the legacy sync-adapter path, execution starts on a sync-adapter worker thread instead.
+Progress is based on immediate child count (comments plus poll options) even though synchronization recurses through descendants, so the maximum is an approximation for deep threads. Additional behavior to keep in mind:
 
-Article caching differs by thread/path:
-
-- on the main thread, sync creates a hidden `CacheableWebView` and loads the article so the archive can be written
-- on a background thread, it starts [WebCacheService](app/src/main/java/io/github/mxmilkiib/materialistic/data/WebCacheService.java); service startup itself is marshalled to the main thread, where the hidden WebView can warm the cache/archive before the service stops itself. Sync immediately records article progress as 100 when starting the service, so completion does not prove that archiving finished. The service does not explicitly destroy that WebView after `stopSelf`
-
-Progress is based on immediate child count even though synchronization recurses through descendants. The source itself carries a TODO noting that progress may never reach max. A one-minute handler timeout force-stops sync work. Additional behavior to keep in mind:
-
-- recursive descendants can overcount or undercount relative to the initial maximum; cached recursion is also ordinary call-stack recursion, so very deep threads can amplify both main-thread IO and stack-depth risk
-- timeout invokes `stopSync`, but that does not cancel in-flight Retrofit calls or guarantee that already-started recursion terminates; it mainly disables future per-item entry, cancels the notification, removes the timeout message, and destroys the direct WebView if present
+- recursive descendants can overcount or undercount relative to the initial maximum, and deep cached threads still recurse on the call stack within the executor thread
 - sync errors are intentionally quiet unless completion notification logic is active
 - deferred IDs are simple boolean keys in SharedPreferences, not a structured work queue
 - there is no WorkManager constraint/backoff layer and no foreground-service implementation in the manifest
 
 ### 10.4 Notifications
 
-The sync notification channel is `downloads`, low importance. Sync posts progress notifications without checking `POST_NOTIFICATIONS`; on Android 13+ the app declares the permission but does not appear to contain a runtime request flow. Favorite export does check the permission before posting. As a result, notification behavior depends on system grants and may be silent even when sync notifications are enabled.
+The sync notification channel is `downloads`, low importance. On Android 13+ the runtime `POST_NOTIFICATIONS` permission is requested through an activity-result launcher when the `pref_offline_notification` preference is enabled, so enabling sync notifications produces the system prompt at the point of choice. Favorite export also checks the permission before posting.
 
 ## 11. Accounts, voting, replies, and submission
 
@@ -678,11 +672,11 @@ Each widget instance uses a named SharedPreferences file keyed by app-widget ID.
 
 Refresh uses `JobScheduler` with a configurable period, defaulting to six hours. `WidgetService` uses network-mode blocking retrieval in `onDataSetChanged` and caps display at ten rows. Hot-count coloring is derived from score/comment thresholds.
 
-The manual refresh broadcast action is built from `BuildConfig.APPLICATION_ID`, while the manifest intent filter hardcodes the release package action. In debug builds the explicit package-targeted broadcast may therefore fail to match the receiver filter even though component-internal scheduling still works through the job service. [appwidget_info.xml](app/src/main/res/xml/appwidget_info.xml) does hardcode the `WidgetConfigActivity` class name, but that is not a debug mismatch: `android:configure` is a class name and Android combines it with the widget provider's runtime package, while the underlying Java class package does not change in debug builds.
+The manual refresh broadcast action is built from `BuildConfig.APPLICATION_ID`, and the manifest intent filter uses the `${applicationId}` placeholder, so the broadcast matches its receiver in both variants. [appwidget_info.xml](app/src/main/res/xml/appwidget_info.xml) does hardcode the `WidgetConfigActivity` class name, but that is not a debug mismatch: `android:configure` is a class name and Android combines it with the widget provider's runtime package, while the underlying Java class package does not change in debug builds.
 
 ### 13.2 Search suggestions
 
-[SearchRecentSuggestionsProvider](app/src/main/java/io/github/mxmilkiib/materialistic/data/SearchRecentSuggestionsProvider.java) backs toolbar/system search suggestions. [SearchActivity](app/src/main/java/io/github/mxmilkiib/materialistic/SearchActivity.java) truncates existing recent-query history to nine entries before saving a new query, yielding a maximum of ten. Empty search input selects the HN manager with a null filter; the blocking HN story-list path treats that as the legacy new-stories endpoint rather than top stories. Non-empty input uses Algolia. The sort toggle writes both the preference and static `AlgoliaClient.sSortByTime`. [searchable_stories.xml](app/src/main/res/xml/searchable_stories.xml) hardcodes the release-package suggestion authority, so system-provided suggestions are mismatched in debug builds even though the provider declaration itself uses `${applicationId}`.
+[SearchRecentSuggestionsProvider](app/src/main/java/io/github/mxmilkiib/materialistic/data/SearchRecentSuggestionsProvider.java) backs toolbar/system search suggestions. [SearchActivity](app/src/main/java/io/github/mxmilkiib/materialistic/SearchActivity.java) truncates existing recent-query history to nine entries before saving a new query, yielding a maximum of ten. Empty search input selects the HN manager with a null filter; the blocking HN story-list path treats that as the legacy new-stories endpoint rather than top stories. Non-empty input uses Algolia. The sort toggle writes both the preference and static `AlgoliaClient.sSortByTime`. [searchable_stories.xml](app/src/main/res/xml/searchable_stories.xml) hardcodes the release-package suggestion authority in main, with a debug overlay substituting the `.debug` authority, so system-provided suggestions resolve per variant alongside the `${applicationId}` provider declaration.
 
 ### 13.3 File sharing and export
 
@@ -698,9 +692,13 @@ Backup is effectively disabled:
 
 [network_security_config.xml](app/src/main/res/xml/network_security_config.xml) disables cleartext traffic and trusts system certificates only. Article loading inside WebView still depends on target-site behavior, but the platform-level baseline is no cleartext traffic.
 
-### 13.5 Ad blocking
+### 13.5 Ad blocking and consent rejection
 
-[AdBlocker](app/src/main/java/io/github/mxmilkiib/materialistic/AdBlocker.java) asynchronously loads the bundled `pgl.yoyo.org.txt` host list into a static synchronized set. It recursively walks parent domains until it finds a match. [AdBlockWebViewClient](app/src/main/java/io/github/mxmilkiib/materialistic/widget/AdBlockWebViewClient.java) substitutes an empty `text/plain` resource for blocked hosts. This is host-based blocking, not cosmetic filtering or a content-blocker API. Loading has no readiness gate, so very early WebView requests can be evaluated against an empty or partially populated host set.
+[AdBlocker](app/src/main/java/io/github/mxmilkiib/materialistic/AdBlocker.java) asynchronously loads the bundled `pgl.yoyo.org.txt` and `cmp-hosts.txt` host lists into a static synchronized set. It recursively walks parent domains until it finds a match. [AdBlockWebViewClient](app/src/main/java/io/github/mxmilkiib/materialistic/widget/AdBlockWebViewClient.java) substitutes an empty `text/plain` resource for blocked hosts. This is host-based blocking, not cosmetic filtering or a content-blocker API. Loading has no readiness gate, so very early WebView requests can be evaluated against an empty or partially populated host set.
+
+The `cmp-hosts.txt` list covers major consent-management platforms (OneTrust, Cookiebot, Didomi and similar), so most vendor consent banners never render at all. The tradeoff: sites that gate content behind a consent callback can freeze when the script never executes.
+
+A second layer handles first-party banners and unlisted CMPs. When `pref_auto_reject_cookies` is enabled (default true, dependent on the internal browser), the bundled `cookie-reject.js` is injected into remote pages at `onPageFinished`. It clicks known vendor reject buttons first, then falls back to a conservative heuristic: exact reject-ish button text inside fixed or sticky containers only, never anything accept-ish, with a mutation observer and one-second polling bounded to a ten-second budget. Sites served over the article tab readability path are unaffected because injection is restricted to remote http(s) pages.
 
 ### 13.6 Volume-key and thread navigation
 
@@ -806,26 +804,22 @@ Shell hydration mutates objects already displayed by adapters. This is memory-ef
 
 Several important flows suppress errors:
 
-- story-list refresh errors are not emitted as error state by `StoryListViewModel`
-- blocking API implementations convert IO failures into empty arrays/null
-- failed shell hydration marks revision `0`, preventing repeated retry for that adapter instance
-- readability failures often become empty article text followed by direct article fallback
+- blocking API implementations convert IO failures into empty arrays/null; null now propagates as a deliberate error signal in the story list, but empty-array conversion still masks failures elsewhere
+- readability failures become empty article text followed by direct article fallback, now deliberate rather than accidental but still opaque to the user
 - several item-detail and comment hydration error callbacks are empty, leaving stale/blank UI without a typed error
-- sync completion/progress can diverge from actual recursive work
+- sync progress is approximate for deep threads even though completion itself is now coherent
+
+Story-list refresh errors do surface as an error view since 4.1.5, and failed shell hydration resets revision so later binding retries rather than sticking at revision `0`.
 
 ### 16.4 Persistence compatibility constraints
 
-Room version 5 enforces one saved/read/readable row per non-null HN item ID. The 4-to-5 migration intentionally discards older duplicate rows after retaining the highest row ID for each item. Future schema or DAO changes need to preserve that item-level upsert contract and cannot assume the independent row ID is stable across conflict replacement.
+Room version 6 enforces one saved/read/readable row per non-null HN item ID. The 4-to-5 migration intentionally discards older duplicate rows after retaining the highest row ID for each item. Future schema or DAO changes need to preserve that item-level upsert contract and cannot assume the independent row ID is stable across conflict replacement.
 
-### 16.5 Sync threading and legacy compatibility
-
-The sync framework contains both JobScheduler and the legacy account/sync-adapter process. JobService execution starts on the main thread and can perform recursive cache IO there. The legacy sync metadata is internally inconsistent even in release builds because [syncadapter.xml](app/src/main/res/xml/syncadapter.xml) names `.provider` while runtime requests `.syncprovider`. Account/authenticator wiring also has release/debug edge cases: the authenticator service permission string is hardcoded to the release package in [AndroidManifest.xml](app/src/main/AndroidManifest.xml), while declared permissions use `${applicationId}`, and [authenticator.xml](app/src/main/res/xml/authenticator.xml) hardcodes the release account type.
-
-### 16.6 WebView and scraping fragility
+### 16.5 WebView and scraping fragility
 
 Article rendering depends on WebView behavior, cache behavior, `.mht` support, JavaScript messaging, and target-site markup. Account/vote/submission behavior depends on HN HTML forms and redirects. These are external unstable interfaces even though they are central to app behavior.
 
-### 16.7 Static and process-global state
+### 16.6 Static and process-global state
 
 Notable mutable statics/singletons include:
 
@@ -838,19 +832,7 @@ Notable mutable statics/singletons include:
 
 These simplify wiring but make lifecycle, tests, multi-process behavior, and concurrent screen state harder to reason about.
 
-### 16.8 Application-ID drift
-
-Several integration points still hardcode the release package even though debug builds append `.debug`:
-
-- shortcut target packages in [shortcuts.xml](app/src/main/res/xml/shortcuts.xml); the hardcoded target classes are still the real namespace class names
-- the widget refresh broadcast action
-- search-suggestion authority in [searchable_stories.xml](app/src/main/res/xml/searchable_stories.xml)
-- authenticator permission/account type metadata
-- sync-adapter account type metadata, in addition to its release-independent authority mismatch
-
-Some are harmless in release-only use, but together they make the debug installation an incomplete proxy for release platform behavior.
-
-### 16.9 Documentation drift
+### 16.7 Documentation drift
 
 The project has improved substantially since the fork, but documentation is manually maintained and can lag the code. During 4.1.3 release preparation, stale source/package statistics, font/theme counts, translation completeness wording, local signing behavior, workflow behavior, and release-notes content were corrected. The remaining systemic hazard is recurrence: statistics and user-facing claims should be rechecked whenever resources, package layout, CI, or release behavior changes.
 
@@ -859,7 +841,7 @@ The project has improved substantially since the fork, but documentation is manu
 1. Treat `HackerNewsItem` as the central compatibility constraint. Changing its parcelable fields affects recreation, nested item navigation, tests, widgets, and adapters.
 2. Keep network-cache behavior in mind before replacing Retrofit/Rx plumbing. The app intentionally relies on cache-control rewriting and forced-cache calls.
 3. Do not replace the database URI event bus piecemeal without auditing observers in item detail, lists, adapters, and favorite state.
-4. Preserve dual blocking/Rx API access until sync is migrated. Sync depends on blocking calls and callback recursion.
+4. Preserve dual blocking/Rx API access. Sync depends on the blocking `Call` variants for its serialized executor chain.
 5. Be conservative with `WebFragment`. Article, readability, PDF, offline archive, fullscreen, find-in-page, font controls, and lazy loading all converge there.
 6. Verify release signing and CI together. Fixing only the workflow or only the Gradle signing block leaves the release path inconsistent.
 7. Preserve Room item-ID uniqueness and migration semantics. Conflict replacement is an item-level upsert, not an update of the existing auto-generated row ID.

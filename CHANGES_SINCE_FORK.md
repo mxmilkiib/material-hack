@@ -161,14 +161,58 @@ Forked from [Materialistic](https://github.com/hidroh/materialistic) at commit `
 - **`BaseListFragment`/`ItemFragment` onDetach ordering**: called `super.onDetach()` before `unsubscribe()`, causing `getActivity()` to return null. Moved `super.onDetach()` to end
 - **`AdBlocker.init` disposable**: tracked the returned `Disposable` instead of discarding it
 
+## Rendering and Correctness (4.1.3)
+
+- **WebView scrolling rework**: long article pages scroll correctly in normal preview and fullscreen modes
+- **PDF pipeline fixes**: rendering and downloading reliability, including PDF links followed inside articles; the linked document URL is forwarded rather than the original story URL
+- **Saved stories on Android 13+**: typed parcelable reads fixed so saved rows open correctly
+- **API cache validity**: HN and Algolia cache-control rewriting now emits valid responses, improving offline reloads
+- **Filtered list stability**: new-story rows keep their positions while rotating, refreshing, and swiping
+- **Database dedupe migration**: schema v5 deduplicates saved, read, and readability entries, keeping the newest copy per item, and enforces unique item-ID indices
+- **Indonesian packaging**: translations use the legacy `in` qualifier so they are actually packaged
+
+## Redirect and Layout Fixes (4.1.4)
+
+- **Redirecting links render**: exact-match visibility logic in the WebView reload workaround hid the view permanently for any redirecting URL (YouTube being the most common); replaced with an explicit reload-sequence state machine
+- **DOM storage enabled**: standard hardening for JavaScript-heavy pages
+- **Comment count wrap**: story-row comment buttons grow for four-digit counts instead of wrapping the final digit
+
+## Offline Sync Consolidation (4.1.5)
+
+- **JobScheduler-only architecture**: legacy sync-adapter framework, sync service, stub content provider, and `WebCacheService` removed; deferred-item drains use a reserved job ID within the same service
+- **Serialized executor chain**: sync recursion runs synchronously on a single background thread, eliminating main-thread cache IO and spurious deferrals
+- **Real cancellation**: in-flight Retrofit calls cancel and the executor shuts down on stop, rather than merely disabling future recursion
+- **Notification permission**: requested at runtime when sync notifications are enabled on Android 13+
+- **PDF chunk IO off the main thread**: `PdfBridge` handles messages on a serialized background executor
+
+## Failure Semantics (4.1.5)
+
+- **Story-list fetch failures surface as errors**: null propagates instead of collapsing to an empty list, so the error view appears rather than a misleading empty view
+- **Hydration retry**: failed shell hydration resets revision so later binding passes retry instead of sticking at the in-flight marker
+
+## Consent Rejection (4.1.5)
+
+- **CMP host blocking**: major consent-platform domains (OneTrust, Cookiebot, Didomi and similar) load through the ad-block host path, so most vendor banners never render
+- **Bounded rejection engine**: injected script clicks known vendor reject buttons, then a conservative exact-text heuristic limited to fixed/sticky containers; behind a default-on preference dependent on the internal browser
+
+## Polls and Favorites Types (4.1.5)
+
+- **Poll options display**: options merge into the thread ahead of comments with vote tallies; voting an option answers the poll; offline sync recurses into options
+- **Saved item types**: schema v6 records whether favorites are stories, jobs, or polls, ending the everything-is-a-story masquerade
+
+## Platform Integration (4.1.5)
+
+- **Variant-aware integration**: authenticator permission, widget refresh action, and app-icon aliases resolve per build variant instead of hardcoding the release application ID
+
 ## Test Coverage
 
 - New `HackerNewsClientTest` with Robolectric for story fetching and item parsing
 - New `StoryListViewModelTest` for ViewModel lifecycle and LiveData observation
 - New `NetworkModuleTest`, `PreferencesTest`, and `StoryRecyclerViewAdapterVoteTest` for cache-control values, density conversion, and vote-result mutation
 - New PDF URL forwarding, filtered adapter position, favorite hydration, and Room migration regression coverage
+- Story-list failure emission coverage in `StoryListViewModelTest`
 - `UserServicesClientTest` additions for Jsoup-based `getInputValue` and `parseLoginError`
-- 53 JVM tests passing across 12 test classes
+- 54 JVM tests passing across 12 test classes
 
 ## Dependencies Added
 
