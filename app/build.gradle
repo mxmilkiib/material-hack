@@ -9,9 +9,9 @@ android {
         applicationId "io.github.mxmilkiib.materialistic"
         minSdkVersion 24
         targetSdkVersion 34
-        versionCode 86
-        versionName "4.1.4"
-        buildConfigField "int", "LATEST_RELEASE", "86"
+        versionCode 87
+        versionName "4.1.5"
+        buildConfigField "int", "LATEST_RELEASE", "87"
         buildConfigField "long", "BUILD_TIME", System.currentTimeMillis() + "L"
         def gitCommit = "unknown"
         try {

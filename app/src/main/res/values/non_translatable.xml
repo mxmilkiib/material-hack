@@ -75,6 +75,15 @@
                 </style>
             </head>
             <body>
+                <h3>Material Hack 4.1.5</h3>
+                <ul>
+                    <li>Polls now display their options with vote counts ahead of the comments, and voting an option answers the poll</li>
+                    <li>Cookie consent banners are automatically rejected where possible, and major consent-platform scripts are blocked outright in the internal browser</li>
+                    <li>Saved polls and jobs keep their proper type in favorites instead of masquerading as stories</li>
+                    <li>Offline reading sync is more reliable: one modern scheduler, working cancellation, and the notification permission request on Android 13+</li>
+                    <li>Story list refresh failures now show an error instead of a silent empty list, and failed item loading can retry instead of sticking</li>
+                    <li>Large PDFs render more smoothly, with chunk reading moved off the main thread</li>
+                </ul>
                 <h3>Material Hack 4.1.4</h3>
                 <ul>
                     <li>Links that redirect, such as YouTube videos, now display instead of showing a permanent black pane</li>
