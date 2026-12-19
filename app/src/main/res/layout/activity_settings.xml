@@ -69,6 +69,17 @@
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/divider" />
 
+            <io.github.mxmilkiib.materialistic.widget.TintableTextView
+                android:id="@id/drawer_backup"
+                android:text="@string/backup"
+                app:iconStart="@drawable/ic_backup_white_24dp"
+                style="@style/DrawerTextStyle" />
+
+            <View
+                android:background="@color/blackT12"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/divider" />
+
 
         </LinearLayout>
 

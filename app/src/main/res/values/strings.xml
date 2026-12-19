@@ -426,6 +426,14 @@
     <string name="hint_update">Your app has just been updated!</string>
     <string name="export_saved_stories">Export saved stories</string>
     <string name="export_notification">Saved to file. Tap for options.</string>
+    <string name="backup">Backup</string>
+    <string name="pref_backup_export_title">Export backup</string>
+    <string name="pref_backup_export_summary">Save favorites, read history and preferences to a JSON file</string>
+    <string name="pref_backup_import_title">Import backup</string>
+    <string name="pref_backup_import_summary">Merge a backup file into this install; existing entries win</string>
+    <string name="backup_export_done">Backup exported: %1$d favorites, %2$d read items</string>
+    <string name="backup_import_done">Restored %1$d favorites, %2$d read items, %3$d preferences</string>
+    <string name="backup_failed">Backup operation failed</string>
     <string name="share_file">Share file</string>
     <string name="privacy_policy">Privacy Policy</string>
     <string name="notification_channel_downloads">Downloads</string>

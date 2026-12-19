@@ -57,6 +57,10 @@ public class SettingsActivity extends DrawerActivity {
                 startActivity(new Intent(SettingsActivity.this, PreferencesActivity.class)
                         .putExtra(PreferencesActivity.EXTRA_TITLE, R.string.behaviour)
                         .putExtra(PreferencesActivity.EXTRA_PREFERENCES, R.xml.preferences_behaviour)));
+        findViewById(R.id.drawer_backup).setOnClickListener(v ->
+                startActivity(new Intent(SettingsActivity.this, PreferencesActivity.class)
+                        .putExtra(PreferencesActivity.EXTRA_TITLE, R.string.backup)
+                        .putExtra(PreferencesActivity.EXTRA_PREFERENCES, R.xml.preferences_backup)));
     }
 
     @Override

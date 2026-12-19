@@ -308,6 +308,14 @@ public abstract class MaterialisticDatabase extends RoomDatabase {
         @Insert(onConflict = OnConflictStrategy.REPLACE)
         void insert(SavedStory... savedStories);
 
+        // Merge semantics for backup restore: existing local rows win over
+        // older backup copies, and the row id reports what actually landed
+        @Insert(onConflict = OnConflictStrategy.IGNORE)
+        long insertIgnore(SavedStory savedStory);
+
+        @Query("SELECT * FROM saved")
+        List<SavedStory> selectAllSync();
+
         @Query("DELETE FROM saved")
         int deleteAll();
 
@@ -326,6 +334,12 @@ public abstract class MaterialisticDatabase extends RoomDatabase {
     public interface ReadStoriesDao {
         @Insert(onConflict = OnConflictStrategy.REPLACE)
         void insert(ReadStory readStory);
+
+        @Insert(onConflict = OnConflictStrategy.IGNORE)
+        long insertIgnore(ReadStory readStory);
+
+        @Query("SELECT * FROM read")
+        List<ReadStory> selectAllSync();
 
         @Query("SELECT * FROM read WHERE itemid = :itemId LIMIT 1")
         ReadStory selectByItemId(String itemId);

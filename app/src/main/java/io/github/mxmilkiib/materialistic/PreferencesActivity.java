@@ -22,6 +22,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.ContextCompat;
@@ -32,6 +33,12 @@ import androidx.appcompat.widget.Toolbar;
 import android.view.Menu;
 import android.view.MenuItem;
 
+import io.github.mxmilkiib.materialistic.data.BackupManager;
+import io.github.mxmilkiib.materialistic.data.MaterialisticDatabase;
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.core.Single;
+import io.reactivex.rxjava3.schedulers.Schedulers;
+
 public class PreferencesActivity extends ThemedActivity {
     public static final String EXTRA_TITLE = PreferencesActivity.class.getName() + ".EXTRA_TITLE";
     public static final String EXTRA_PREFERENCES = PreferencesActivity.class.getName() + ".EXTRA_PREFERENCES";
@@ -39,12 +46,14 @@ public class PreferencesActivity extends ThemedActivity {
     private static final int[] SECTION_TITLES = {
             R.string.appearance,
             R.string.behaviour,
-            R.string.offline
+            R.string.offline,
+            R.string.backup
     };
     private static final int[] SECTION_XML = {
             R.xml.preferences_appearance,
             R.xml.preferences_behaviour,
-            R.xml.preferences_offline
+            R.xml.preferences_offline,
+            R.xml.preferences_backup
     };
 
     private int mCurrentSection;
@@ -124,15 +133,72 @@ public class PreferencesActivity extends ThemedActivity {
                     // silently when the permission stays denied
                 });
 
+        private BackupManager mBackupManager;
+        private final ActivityResultLauncher<String> mBackupExportLauncher =
+                registerForActivityResult(new ActivityResultContracts.CreateDocument("application/json"), uri -> {
+                    if (uri == null || getContext() == null) {
+                        return;
+                    }
+                    runBackup(mBackupManager.export(requireContext(), uri,
+                            getPreferenceManager().getSharedPreferences()),
+                            R.string.backup_export_done);
+                });
+        private final ActivityResultLauncher<String[]> mBackupImportLauncher =
+                registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                    if (uri == null || getContext() == null) {
+                        return;
+                    }
+                    runBackup(mBackupManager.restore(requireContext(), uri,
+                            getPreferenceManager().getSharedPreferences()),
+                            R.string.backup_import_done);
+                });
+
         @Override
         public void onCreate(Bundle savedInstanceState) {
             super.onCreate(savedInstanceState);
             Preferences.sync(getPreferenceManager());
+            mBackupManager = new BackupManager(
+                    MaterialisticDatabase.getInstance(requireContext()),
+                    Schedulers.io());
         }
 
         @Override
         public void onCreatePreferences(Bundle bundle, String s) {
             addPreferencesFromResource(getArguments().getInt(EXTRA_PREFERENCES));
+            androidx.preference.Preference exportPreference = findPreference("pref_backup_export");
+            if (exportPreference != null) {
+                exportPreference.setOnPreferenceClickListener(preference -> {
+                    mBackupExportLauncher.launch("material-hack-backup-" +
+                            new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US)
+                                    .format(new java.util.Date()) + ".json");
+                    return true;
+                });
+            }
+            androidx.preference.Preference importPreference = findPreference("pref_backup_import");
+            if (importPreference != null) {
+                importPreference.setOnPreferenceClickListener(preference -> {
+                    mBackupImportLauncher.launch(new String[]{"application/json"});
+                    return true;
+                });
+            }
+        }
+
+        private void runBackup(Single<BackupManager.Result> operation, int messageRes) {
+            operation.observeOn(AndroidSchedulers.mainThread())
+                    .subscribe(result -> {
+                                if (getContext() != null) {
+                                    Toast.makeText(getContext(),
+                                            getString(messageRes, result.getFavorites(),
+                                                    result.getRead(), result.getPreferences()),
+                                            Toast.LENGTH_LONG).show();
+                                }
+                            },
+                            throwable -> {
+                                if (getContext() != null) {
+                                    Toast.makeText(getContext(), R.string.backup_failed,
+                                            Toast.LENGTH_LONG).show();
+                                }
+                            });
         }
 
         @Override

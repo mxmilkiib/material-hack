@@ -66,6 +66,7 @@
     <item type="id" name="drawer_release" />
     <item type="id" name="drawer_display" />
     <item type="id" name="drawer_offline" />
+    <item type="id" name="drawer_backup" />
     <item type="id" name="drawer_more" />
 
     <!-- menu -->
