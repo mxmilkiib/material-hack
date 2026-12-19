@@ -44,6 +44,12 @@ public class ItemSyncJobService extends JobService {
 
     @Override
     public boolean onStartJob(JobParameters jobParameters) {
+        SyncDelegate.Job job = new SyncDelegate.Job(jobParameters.getExtras());
+        if (TextUtils.isEmpty(job.id)) {
+            // Deferred drains only schedule per-item jobs, so nothing is ongoing here
+            createSyncDelegate().drainDeferredItems();
+            return false;
+        }
         String jobId = String.valueOf(jobParameters.getJobId());
         SyncDelegate syncDelegate = createSyncDelegate();
         mSyncDelegates.put(jobId, syncDelegate);
@@ -53,7 +59,7 @@ public class ItemSyncJobService extends JobService {
                 mSyncDelegates.remove(jobId);
             }
         });
-        syncDelegate.performSync(new SyncDelegate.Job(jobParameters.getExtras()));
+        syncDelegate.performSync(job);
         return true;
     }
 

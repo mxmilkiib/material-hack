@@ -21,7 +21,6 @@ import dagger.Subcomponent;
 import io.github.mxmilkiib.materialistic.appwidget.WidgetConfigActivity;
 import io.github.mxmilkiib.materialistic.appwidget.WidgetService;
 import io.github.mxmilkiib.materialistic.data.ItemSyncJobService;
-import io.github.mxmilkiib.materialistic.data.ItemSyncService;
 import io.github.mxmilkiib.materialistic.widget.FavoriteRecyclerViewAdapter;
 import io.github.mxmilkiib.materialistic.widget.MultiPageItemRecyclerViewAdapter;
 import io.github.mxmilkiib.materialistic.widget.SinglePageItemRecyclerViewAdapter;
@@ -65,7 +64,6 @@ public interface ActivityComponent {
     void inject(MultiPageItemRecyclerViewAdapter adapter);
     void inject(ThreadPreviewRecyclerViewAdapter adapter);
 
-    void inject(ItemSyncService service);
     void inject(ItemSyncJobService service);
     void inject(WidgetService service);
 }

@@ -17,21 +17,17 @@
 
 package io.github.mxmilkiib.materialistic.data;
 
-import android.accounts.Account;
-import android.accounts.AccountManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.job.JobInfo;
 import android.app.job.JobScheduler;
 import android.content.ComponentName;
-import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.BitmapFactory;
 import android.os.Build;
-import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
@@ -42,19 +38,21 @@ import android.text.format.DateUtils;
 import android.webkit.WebView;
 
 import java.io.IOException;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 
 import javax.inject.Inject;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.RequiresApi;
 import androidx.annotation.UiThread;
 import androidx.annotation.VisibleForTesting;
 import androidx.core.app.NotificationCompat;
 import io.github.mxmilkiib.materialistic.AppUtils;
-import io.github.mxmilkiib.materialistic.BuildConfig;
 import io.github.mxmilkiib.materialistic.ItemActivity;
 import io.github.mxmilkiib.materialistic.Preferences;
 import io.github.mxmilkiib.materialistic.R;
@@ -62,13 +60,15 @@ import io.github.mxmilkiib.materialistic.annotation.Synthetic;
 import io.github.mxmilkiib.materialistic.widget.AdBlockWebViewClient;
 import io.github.mxmilkiib.materialistic.widget.CacheableWebView;
 import retrofit2.Call;
-import retrofit2.Callback;
 
 public class SyncDelegate {
     static final String SYNC_PREFERENCES_FILE = "_syncpreferences";
+    static final int DEFERRED_JOB_ID = Integer.MAX_VALUE;
     private static final String NOTIFICATION_GROUP_KEY = "group";
-    private static final String SYNC_ACCOUNT_NAME = "Materialistic";
-    private static final long TIMEOUT_MILLIS = DateUtils.MINUTE_IN_MILLIS;
+    // Serialised fetching spreads a large comment tree over minutes rather
+    // than hammering the API concurrently, so the abandonment budget is
+    // correspondingly longer than the original concurrent design needed
+    private static final long TIMEOUT_MILLIS = 5 * DateUtils.MINUTE_IN_MILLIS;
     private static final String DOWNLOADS_CHANNEL_ID = "downloads";
 
     @VisibleForTesting
@@ -86,12 +86,20 @@ public class SyncDelegate {
     private final NotificationManager mNotificationManager;
     private final NotificationCompat.Builder mNotificationBuilder;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
+    // The sync chain is serialised on this thread, keeping cache lookups,
+    // recursion, and progress state off the main thread and consistent.
+    // Deeply nested threads recurse per depth level, so the chain thread
+    // gets a larger stack than the platform default
+    private final ExecutorService mExecutor = Executors.newSingleThreadExecutor(
+            r -> new Thread(null, r, "ItemSync", 4 * 1024 * 1024));
+    private volatile Call<HackerNewsItem> mCurrentCall;
+    private volatile boolean mStopped;
     private SyncProgress mSyncProgress;
     private final Context mContext;
     private ProgressListener mListener;
     private Job mJob;
     private boolean mFinished;
-    @VisibleForTesting CacheableWebView mWebView;
+    @VisibleForTesting volatile CacheableWebView mWebView;
 
     @Inject
     SyncDelegate(Context context, RestServiceFactory factory,
@@ -129,33 +137,21 @@ public class SyncDelegate {
         if (!Preferences.Offline.isEnabled(context)) {
             return;
         }
-        if (!TextUtils.isEmpty(job.id)) {
-            JobInfo.Builder builder = new JobInfo.Builder(parseItemId(job.id),
-                    new ComponentName(context.getPackageName(),
-                            ItemSyncJobService.class.getName()))
-                    .setRequiredNetworkType(Preferences.Offline.isWifiOnly(context) ?
-                            JobInfo.NETWORK_TYPE_UNMETERED :
-                            JobInfo.NETWORK_TYPE_ANY)
-                    .setExtras(job.toPersistableBundle());
-            if (Preferences.Offline.currentConnectionEnabled(context)) {
-                builder.setOverrideDeadline(0);
-            }
-            ((JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE))
-                    .schedule(builder.build());
-        } else {
-            Bundle extras = new Bundle(job.toBundle());
-            extras.putBoolean(ContentResolver.SYNC_EXTRAS_MANUAL, true);
-            Account syncAccount;
-            AccountManager accountManager = AccountManager.get(context);
-            Account[] accounts = accountManager.getAccountsByType(BuildConfig.APPLICATION_ID);
-            if (accounts.length == 0) {
-                syncAccount = new Account(SYNC_ACCOUNT_NAME, BuildConfig.APPLICATION_ID);
-                accountManager.addAccountExplicitly(syncAccount, null, null);
-            } else {
-                syncAccount = accounts[0];
-            }
-            ContentResolver.requestSync(syncAccount, SyncContentProvider.PROVIDER_AUTHORITY, extras);
+        // Deferred-item drains carry no item id. They use a reserved job id far
+        // above any real Hacker News item id so both kinds share one job service.
+        int jobId = TextUtils.isEmpty(job.id) ? DEFERRED_JOB_ID : parseItemId(job.id);
+        JobInfo.Builder builder = new JobInfo.Builder(jobId,
+                new ComponentName(context.getPackageName(),
+                        ItemSyncJobService.class.getName()))
+                .setRequiredNetworkType(Preferences.Offline.isWifiOnly(context) ?
+                        JobInfo.NETWORK_TYPE_UNMETERED :
+                        JobInfo.NETWORK_TYPE_ANY)
+                .setExtras(job.toPersistableBundle());
+        if (Preferences.Offline.currentConnectionEnabled(context)) {
+            builder.setOverrideDeadline(0);
         }
+        ((JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE))
+                .schedule(builder.build());
     }
 
     void subscribe(ProgressListener listener) {
@@ -165,18 +161,28 @@ public class SyncDelegate {
     void performSync(@NonNull Job job) {
         // assume that connection wouldn't change until we finish syncing
         mJob = job;
-        if (!TextUtils.isEmpty(mJob.id)) {
-            Message message = Message.obtain(mHandler, this::stopSync);
-            message.what = parseItemId(mJob.id);
-            mHandler.sendMessageDelayed(message, TIMEOUT_MILLIS);
-            mSyncProgress = new SyncProgress(mJob);
-            sync(mJob.id);
-        } else {
-            syncDeferredItems();
+        if (TextUtils.isEmpty(mJob.id)) {
+            // Deferred drains are completed synchronously by the job service
+            return;
+        }
+        // On timeout the sync is abandoned, but the job still needs its
+        // completion callback so the scheduler can release it
+        Message message = Message.obtain(mHandler, this::abandon);
+        message.what = parseItemId(mJob.id);
+        mHandler.sendMessageDelayed(message, TIMEOUT_MILLIS);
+        mSyncProgress = new SyncProgress(mJob);
+        try {
+            mExecutor.execute(() -> {
+                sync(mJob.id);
+                // The whole tree is cached once the root call unwinds
+                stopSync();
+            });
+        } catch (RejectedExecutionException e) {
+            // Stopped before the chain even started
         }
     }
 
-    private void syncDeferredItems() {
+    void drainDeferredItems() {
         Set<String> itemIds = mSharedPreferences.getAll().keySet();
         for (String itemId : itemIds) {
             scheduleSync(mContext, new JobBuilder(mContext, itemId).setNotificationEnabled(false).build());
@@ -184,31 +190,43 @@ public class SyncDelegate {
     }
 
     private void sync(String itemId) {
+        if (mStopped) {
+            return;
+        }
         if (!mJob.connectionEnabled) {
             defer(itemId);
+            if (TextUtils.equals(itemId, mJob.id)) {
+                // Nothing else is pending for a deferred root, so end the job
+                // rather than leaving it to the timeout
+                finish();
+            }
             return;
         }
         HackerNewsItem cachedItem;
         if ((cachedItem = getFromCache(itemId)) != null) {
             sync(cachedItem);
+            return;
+        }
+        updateProgress();
+        // TODO defer on low battery as well?
+        HackerNewsItem item = fetchItem(itemId);
+        if (item != null) {
+            sync(item);
         } else {
-            updateProgress();
-            // TODO defer on low battery as well?
-            mHnRestService.networkItem(itemId).enqueue(new Callback<HackerNewsItem>() {
-                @Override
-                public void onResponse(Call<HackerNewsItem> call,
-                                       retrofit2.Response<HackerNewsItem> response) {
-                    HackerNewsItem item;
-                    if ((item = response.body()) != null) {
-                        sync(item);
-                    }
-                }
+            notifyItem(itemId, null);
+        }
+    }
 
-                @Override
-                public void onFailure(Call<HackerNewsItem> call, Throwable t) {
-                    notifyItem(itemId, null);
-                }
-            });
+    @Nullable
+    private HackerNewsItem fetchItem(String itemId) {
+        Call<HackerNewsItem> call = mHnRestService.networkItem(itemId);
+        mCurrentCall = call;
+        try {
+            return call.execute().body();
+        } catch (IOException e) {
+            return null;
+        } finally {
+            mCurrentCall = null;
         }
     }
 
@@ -230,17 +248,15 @@ public class SyncDelegate {
 
     private void syncArticle(@NonNull HackerNewsItem item) {
         if (mJob.articleEnabled && item.isStoryType() && !TextUtils.isEmpty(item.getUrl())) {
-            if (Looper.myLooper() == Looper.getMainLooper()) {
-                loadArticle(item);
-            } else {
-                mContext.startService(new Intent(mContext, WebCacheService.class)
-                        .putExtra(WebCacheService.EXTRA_URL, item.getUrl()));
-                notifyArticle(100);
-            }
+            // Web views live on the main thread regardless of which thread syncs
+            mHandler.post(() -> loadArticle(item));
         }
     }
 
     private void loadArticle(@NonNull final HackerNewsItem item) {
+        if (mStopped) {
+            return;
+        }
         mWebView = new CacheableWebView(mContext);
         mWebView.setWebViewClient(new AdBlockWebViewClient(Preferences.adBlockEnabled(mContext)));
         mWebView.setWebChromeClient(new CacheableWebView.ArchiveClient() {
@@ -278,7 +294,8 @@ public class SyncDelegate {
     void notifyItem(@NonNull String id, @Nullable HackerNewsItem item) {
         mSyncProgress.finishItem(id, item,
                 mJob.commentsEnabled && mJob.connectionEnabled,
-                mJob.readabilityEnabled && mJob.connectionEnabled);
+                mJob.readabilityEnabled && mJob.connectionEnabled,
+                mJob.articleEnabled && mJob.connectionEnabled);
         updateProgress();
     }
 
@@ -294,12 +311,7 @@ public class SyncDelegate {
     }
 
     private void updateProgress() {
-        if (mFinished) {
-            return;
-        }
-        // TODO progress may never reach max, leaving the job stuck
         if (mSyncProgress.getProgress() >= mSyncProgress.getMax()) {
-            mFinished = true;
             finish();
         } else if (mJob.notificationEnabled) {
             showProgress();
@@ -318,18 +330,44 @@ public class SyncDelegate {
     }
 
     private void finish() {
+        // Completion, abandonment and timeout can race across threads,
+        // but the job must only report completion once
+        synchronized (this) {
+            if (mFinished) {
+                return;
+            }
+            mFinished = true;
+        }
         if (mListener != null) {
             mListener.onDone(mJob.id);
             mListener = null;
         }
+        mNotificationManager.cancel(parseItemId(mJob.id));
+        destroyWebView();
+        // The chain is deliberately not stopped here. Core content is done,
+        // so deeper descendants keep caching best-effort until the root
+        // call unwinds or the timeout backstop abandons the job
+    }
+
+    private void abandon() {
+        finish();
         stopSync();
     }
 
     void stopSync() {
-        mJob.connectionEnabled = false;
+        mStopped = true;
         int id = parseItemId(mJob.id);
         mNotificationManager.cancel(id);
         mHandler.removeMessages(id);
+        Call<HackerNewsItem> call = mCurrentCall;
+        if (call != null) {
+            call.cancel();
+        }
+        mExecutor.shutdown();
+        destroyWebView();
+    }
+
+    private void destroyWebView() {
         if (mWebView != null) {
             final CacheableWebView webView = mWebView;
             mWebView = null;
@@ -351,7 +389,8 @@ public class SyncDelegate {
         private Boolean self;
         private int totalKids, finishedKids, webProgress, maxWebProgress;
         private Boolean readability;
-        String title;
+        private Set<String> kids;
+        volatile String title;
 
         @Synthetic
         SyncProgress(Job job) {
@@ -367,52 +406,64 @@ public class SyncDelegate {
             }
         }
 
-        int getMax() {
+        synchronized int getMax() {
             return 1 + totalKids + (readability != null ? 1 : 0) + maxWebProgress;
         }
 
-        int getProgress() {
+        synchronized int getProgress() {
             return (self != null ? 1 : 0) + finishedKids + (readability != null && readability ? 1 :0) + webProgress;
         }
 
         @Synthetic
-        void finishItem(@NonNull String id, @Nullable HackerNewsItem item,
-                        boolean kidsEnabled, boolean readabilityEnabled) {
+        synchronized void finishItem(@NonNull String id, @Nullable HackerNewsItem item,
+                        boolean kidsEnabled, boolean readabilityEnabled,
+                        boolean articleEnabled) {
             if (TextUtils.equals(id, this.id)) {
-                finishSelf(item, kidsEnabled, readabilityEnabled);
-            } else {
-                finishKid();
+                finishSelf(item, kidsEnabled, readabilityEnabled, articleEnabled);
+            } else if (kids != null && kids.contains(id)) {
+                // Descendants are fetched recursively but only immediate
+                // children count towards progress
+                finishedKids++;
             }
         }
 
         @Synthetic
-        void finishReadability() {
+        synchronized void finishReadability() {
             readability = true;
         }
 
         @Synthetic
-        void updateArticle(int webProgress, int maxWebProgress) {
+        synchronized void updateArticle(int webProgress, int maxWebProgress) {
             this.webProgress = webProgress;
             this.maxWebProgress = maxWebProgress;
         }
 
         private void finishSelf(@Nullable HackerNewsItem item, boolean kidsEnabled,
-                                boolean readabilityEnabled) {
+                                boolean readabilityEnabled, boolean articleEnabled) {
             self = item != null;
             title = item != null ? item.getTitle() : null;
             if (kidsEnabled && item != null && item.getKids() != null) {
-                // fetch recursively but only notify for immediate children
                 totalKids = item.getKids().length;
+                kids = new HashSet<>();
+                for (long kid : item.getKids()) {
+                    kids.add(String.valueOf(kid));
+                }
             } else {
                 totalKids = 0;
             }
-            if (readabilityEnabled) {
+            // Readability and article archiving only run for stories with a
+            // url. Anything else would never report progress, so those slots
+            // are settled here rather than left to the job timeout
+            boolean archivable = item != null && item.isStoryType();
+            if (readabilityEnabled && archivable) {
                 readability = false;
+            } else if (readability != null) {
+                readability = true;
             }
-        }
-
-        private void finishKid() {
-            finishedKids++;
+            if (!archivable || item == null || TextUtils.isEmpty(item.getUrl())) {
+                maxWebProgress = 0;
+                webProgress = 0;
+            }
         }
     }
 
@@ -458,15 +509,6 @@ public class SyncDelegate {
             notificationEnabled = bundle.getInt(EXTRA_NOTIFICATION_ENABLED) == 1;
         }
 
-        Job(Bundle bundle) {
-            id = bundle.getString(EXTRA_ID);
-            connectionEnabled = bundle.getBoolean(EXTRA_CONNECTION_ENABLED);
-            readabilityEnabled = bundle.getBoolean(EXTRA_READABILITY_ENABLED);
-            articleEnabled = bundle.getBoolean(EXTRA_ARTICLE_ENABLED);
-            commentsEnabled = bundle.getBoolean(EXTRA_COMMENTS_ENABLED);
-            notificationEnabled = bundle.getBoolean(EXTRA_NOTIFICATION_ENABLED);
-        }
-
         @Synthetic PersistableBundle toPersistableBundle() {
             PersistableBundle bundle = new PersistableBundle();
             bundle.putString(EXTRA_ID, id);
@@ -475,17 +517,6 @@ public class SyncDelegate {
             bundle.putInt(EXTRA_ARTICLE_ENABLED, articleEnabled ? 1 : 0);
             bundle.putInt(EXTRA_COMMENTS_ENABLED, commentsEnabled ? 1 : 0);
             bundle.putInt(EXTRA_NOTIFICATION_ENABLED, notificationEnabled ? 1 : 0);
-            return bundle;
-        }
-
-        @Synthetic Bundle toBundle() {
-            Bundle bundle = new Bundle();
-            bundle.putString(EXTRA_ID, id);
-            bundle.putBoolean(EXTRA_CONNECTION_ENABLED, connectionEnabled);
-            bundle.putBoolean(EXTRA_READABILITY_ENABLED, readabilityEnabled);
-            bundle.putBoolean(EXTRA_ARTICLE_ENABLED, articleEnabled);
-            bundle.putBoolean(EXTRA_COMMENTS_ENABLED, commentsEnabled);
-            bundle.putBoolean(EXTRA_NOTIFICATION_ENABLED, notificationEnabled);
             return bundle;
         }
     }
