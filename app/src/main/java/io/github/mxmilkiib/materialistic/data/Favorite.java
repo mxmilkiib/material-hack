@@ -36,6 +36,7 @@ public class Favorite implements WebItem {
     private String itemId;
     private String url;
     private String title;
+    private String type;
     private long time;
     private boolean favorite;
     private Spannable displayedTime;
@@ -53,10 +54,11 @@ public class Favorite implements WebItem {
         }
     };
 
-    Favorite(String itemId, String url, String title, long time) {
+    Favorite(String itemId, String url, String title, String type, long time) {
         this.itemId = itemId;
         this.url = url;
         this.title = title;
+        this.type = type;
         this.time = time;
         this.favorite = true;
     }
@@ -66,6 +68,7 @@ public class Favorite implements WebItem {
         itemId = source.readString();
         url = source.readString();
         title = source.readString();
+        type = source.readString();
         favorite = source.readInt() != 0;
         time = source.readLong();
     }
@@ -77,7 +80,15 @@ public class Favorite implements WebItem {
 
     @Override
     public boolean isStoryType() {
-        return true;
+        switch (getType()) {
+            case STORY_TYPE:
+            case POLL_TYPE:
+            case JOB_TYPE:
+                return true;
+            case COMMENT_TYPE:
+            default:
+                return false;
+        }
     }
 
     @Override
@@ -117,8 +128,9 @@ public class Favorite implements WebItem {
     @NonNull
     @Override
     public String getType() {
-        // TODO treating all saved items as stories for now
-        return STORY_TYPE;
+        // Rows saved before types were recorded have no value here; they are
+        // overwhelmingly stories, so that remains the fallback
+        return TextUtils.isEmpty(type) ? STORY_TYPE : type;
     }
 
     @Override
@@ -146,6 +158,7 @@ public class Favorite implements WebItem {
         dest.writeString(itemId);
         dest.writeString(url);
         dest.writeString(title);
+        dest.writeString(type);
         dest.writeInt(favorite ? 1 : 0);
         dest.writeLong(time);
     }

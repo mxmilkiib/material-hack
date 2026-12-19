@@ -31,7 +31,7 @@ import java.util.List;
                 MaterialisticDatabase.ReadStory.class,
                 MaterialisticDatabase.Readable.class
         },
-        version = 5,
+        version = 6,
         exportSchema = false)
 public abstract class MaterialisticDatabase extends RoomDatabase {
 
@@ -77,6 +77,11 @@ public abstract class MaterialisticDatabase extends RoomDatabase {
                 database.execSQL(DbConstants.SQL_CREATE_SAVED_ITEM_ID_INDEX);
                 database.execSQL(DbConstants.SQL_CREATE_READ_ITEM_ID_INDEX);
                 database.execSQL(DbConstants.SQL_CREATE_READABLE_ITEM_ID_INDEX);
+            }
+        }, new Migration(5, 6) {
+            @Override
+            public void migrate(@NonNull SupportSQLiteDatabase database) {
+                database.execSQL(DbConstants.SQL_ALTER_SAVED_ADD_TYPE);
             }
         });
     }
@@ -226,12 +231,14 @@ public abstract class MaterialisticDatabase extends RoomDatabase {
         private String url;
         private String title;
         private String time;
+        private String type;
 
         static SavedStory from(WebItem story) {
             SavedStory savedStory = new SavedStory();
             savedStory.itemId = story.getId();
             savedStory.url = story.getUrl();
             savedStory.title = story.getDisplayedTitle();
+            savedStory.type = story.getType();
             savedStory.time = String.valueOf(story instanceof Favorite ?
                     ((Favorite) story).getTime() :
                     String.valueOf(System.currentTimeMillis()));
@@ -276,6 +283,14 @@ public abstract class MaterialisticDatabase extends RoomDatabase {
 
         public void setTime(String time) {
             this.time = time;
+        }
+
+        public String getType() {
+            return type;
+        }
+
+        public void setType(String type) {
+            this.type = type;
         }
     }
 
@@ -333,6 +348,8 @@ public abstract class MaterialisticDatabase extends RoomDatabase {
                 "CREATE TABLE readable (_id INTEGER NOT NULL PRIMARY KEY, itemid TEXT, content TEXT)";
         static final String SQL_CREATE_SAVED_TABLE =
                 "CREATE TABLE saved (_id INTEGER NOT NULL PRIMARY KEY, itemid TEXT, url TEXT, title TEXT, time TEXT)";
+        static final String SQL_ALTER_SAVED_ADD_TYPE =
+                "ALTER TABLE saved ADD COLUMN type TEXT";
         static final String SQL_INSERT_FAVORITE_SAVED = "INSERT INTO saved SELECT * FROM favorite";
         static final String SQL_INSERT_VIEWED_READ = "INSERT INTO read SELECT * FROM viewed";
         static final String SQL_INSERT_READABILITY_READABLE = "INSERT INTO readable SELECT * FROM readability";
@@ -361,5 +378,6 @@ public abstract class MaterialisticDatabase extends RoomDatabase {
         String COLUMN_NAME_URL = "url";
         String COLUMN_NAME_TITLE = "title";
         String COLUMN_NAME_TIME = "time";
+        String COLUMN_NAME_TYPE = "type";
     }
 }

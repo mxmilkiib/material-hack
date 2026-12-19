@@ -322,6 +322,7 @@ class FavoriteManager @Inject constructor(
           getString(getColumnIndexOrThrow(MaterialisticDatabase.FavoriteEntry.COLUMN_NAME_ITEM_ID)),
           getString(getColumnIndexOrThrow(MaterialisticDatabase.FavoriteEntry.COLUMN_NAME_URL)),
           getString(getColumnIndex(MaterialisticDatabase.FavoriteEntry.COLUMN_NAME_TITLE)),
+          getString(getColumnIndex(MaterialisticDatabase.FavoriteEntry.COLUMN_NAME_TYPE)),
           getString(getColumnIndex(MaterialisticDatabase.FavoriteEntry.COLUMN_NAME_TIME)).toLong())
   }
 
