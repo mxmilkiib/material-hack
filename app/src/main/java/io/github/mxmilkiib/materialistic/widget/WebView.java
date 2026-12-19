@@ -27,7 +27,6 @@ import android.webkit.WebViewClient;
 
 import com.telefonica.nestedscrollwebview.NestedScrollWebView;
 
-import io.github.mxmilkiib.materialistic.AppUtils;
 import io.github.mxmilkiib.materialistic.annotation.Synthetic;
 
 public class WebView extends NestedScrollWebView {
@@ -35,6 +34,7 @@ public class WebView extends NestedScrollWebView {
     static final String FILE = "file:///";
     private final HistoryWebViewClient mClient = new HistoryWebViewClient();
     @Synthetic String mPendingUrl, mPendingHtml;
+    @Synthetic boolean mPendingLoadKicked;
 
     public WebView(Context context) {
         this(context, null);
@@ -64,6 +64,7 @@ public class WebView extends NestedScrollWebView {
             stopLoading(); // this will fire onPageFinished for current URL
         }
         mPendingUrl = url;
+        mPendingLoadKicked = false;
         loadUrl(BLANK); // clear current web resources, load pending URL upon onPageFinished
     }
 
@@ -79,8 +80,11 @@ public class WebView extends NestedScrollWebView {
         public void onPageStarted(android.webkit.WebView view, String url, Bitmap favicon) {
             super.onPageStarted(view, url, favicon);
             view.pageUp(true);
-            WebView webView = (WebView) view;
-            if (AppUtils.urlEquals(url, webView.mPendingUrl)) {
+            // Any real navigation, including one committed after server redirects,
+            // means content is being loaded, so the view must be revealed. Exact URL
+            // matching against the pre-redirect pending URL would leave the view
+            // hidden forever for any redirecting site.
+            if (!TextUtils.equals(url, BLANK)) {
                 view.setVisibility(VISIBLE);
             }
             if (mClient != null) {
@@ -93,14 +97,21 @@ public class WebView extends NestedScrollWebView {
             super.onPageFinished(view, url);
             WebView webView = (WebView) view;
             if (TextUtils.equals(url, BLANK)) { // has pending reload, open corresponding URL
-                if (!TextUtils.isEmpty(webView.mPendingHtml)) {
-                    view.loadDataWithBaseURL(webView.mPendingUrl, webView.mPendingHtml,
-                            "text/html", "UTF-8", webView.mPendingUrl);
-                } else {
-                    view.loadUrl(webView.mPendingUrl);
+                if (!TextUtils.isEmpty(webView.mPendingUrl) && !webView.mPendingLoadKicked) {
+                    webView.mPendingLoadKicked = true;
+                    if (!TextUtils.isEmpty(webView.mPendingHtml)) {
+                        view.loadDataWithBaseURL(webView.mPendingUrl, webView.mPendingHtml,
+                                "text/html", "UTF-8", webView.mPendingUrl);
+                    } else {
+                        view.loadUrl(webView.mPendingUrl);
+                    }
                 }
-            } else if (!TextUtils.isEmpty(webView.mPendingUrl) &&
-                    TextUtils.equals(url, webView.mPendingUrl)) { // reload done, clear history
+            } else if (webView.mPendingLoadKicked) { // reload done, possibly after redirects, clear history
+                // Only completions after the blank-kick count. A stale completion
+                // from the load interrupted by reloadUrl arrives earlier and must
+                // not clear the pending state. Redirected URLs differ from the
+                // pending URL, so no exact comparison is possible here.
+                webView.mPendingLoadKicked = false;
                 webView.mPendingUrl = null;
                 webView.mPendingHtml = null;
                 view.clearHistory();
