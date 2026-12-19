@@ -343,7 +343,7 @@
             </intent-filter>
         </activity>
         <service android:name=".accounts.AuthenticatorService"
-            android:permission="io.github.mxmilkiib.materialistic.permission.AUTHENTICATE_ACCOUNTS"
+            android:permission="${applicationId}.permission.AUTHENTICATE_ACCOUNTS"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.accounts.AccountAuthenticator" />
@@ -380,7 +380,7 @@
             android:name=".appwidget.WidgetProvider"
             android:exported="false">
             <intent-filter>
-                <action android:name="io.github.mxmilkiib.materialistic.ACTION_REFRESH_WIDGET" />
+                <action android:name="${applicationId}.ACTION_REFRESH_WIDGET" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

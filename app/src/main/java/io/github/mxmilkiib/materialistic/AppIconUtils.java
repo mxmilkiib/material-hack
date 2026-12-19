@@ -6,7 +6,9 @@ import android.content.pm.PackageManager;
 
 public class AppIconUtils {
 
-    private static final String NAMESPACE = "io.github.mxmilkiib.materialistic";
+    // Aliases are declared relatively in the manifest, so their full names
+    // carry the per-variant application id (the debug suffix included)
+    private static final String NAMESPACE = BuildConfig.APPLICATION_ID;
 
     private static final String[][] ALIASES = {
             {"default", NAMESPACE + ".LauncherActivity"},
