@@ -70,7 +70,9 @@ public interface ReadabilityClient {
                     .subscribeOn(mIoScheduler)
                     .switchIfEmpty(fromNetwork(itemId, url))
                     .observeOn(mMainThreadScheduler)
-                    .subscribe(callback::onResponse);
+                    // Errors surface as null content so consumers still terminate,
+                    // rather than vanishing into the undeliverable error handler
+                    .subscribe(callback::onResponse, t -> callback.onResponse(null));
         }
 
         @WorkerThread
