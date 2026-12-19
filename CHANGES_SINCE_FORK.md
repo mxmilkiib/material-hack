@@ -204,6 +204,12 @@ Forked from [Materialistic](https://github.com/hidroh/materialistic) at commit `
 
 - **Variant-aware integration**: authenticator permission, widget refresh action, and app-icon aliases resolve per build variant instead of hardcoding the release application ID
 
+## Post-4.1.5
+
+- **Cleartext article URLs upgraded to HTTPS**: pre-TLS-era story links no longer die with `ERR_CLEARTEXT_NOT_PERMITTED`; the upgrade lives in the `getUrl` accessor since single-item hydration hands the deserialized response to consumers without a populate pass
+- **Vote behavior unified**: successful votes advance score and session voted state wherever the object model carries it, server rejections and missing credentials prompt login everywhere, already-voted items stop offering the action, and poll option tallies visibly increment
+- **Backup and restore**: a new Backup settings section exports favorites, read history, and preferences to a versioned JSON document and merges it back on import, with existing local rows winning over older backup copies; account identity is excluded since credentials never leave the device
+
 ## Test Coverage
 
 - New `HackerNewsClientTest` with Robolectric for story fetching and item parsing
@@ -212,7 +218,7 @@ Forked from [Materialistic](https://github.com/hidroh/materialistic) at commit `
 - New PDF URL forwarding, filtered adapter position, favorite hydration, and Room migration regression coverage
 - Story-list failure emission coverage in `StoryListViewModelTest`
 - `UserServicesClientTest` additions for Jsoup-based `getInputValue` and `parseLoginError`
-- 54 JVM tests passing across 12 test classes
+- 62 JVM tests passing across 13 test classes
 
 ## Dependencies Added
 
