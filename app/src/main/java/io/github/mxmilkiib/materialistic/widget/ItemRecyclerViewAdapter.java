@@ -246,9 +246,10 @@ public abstract class ItemRecyclerViewAdapter<VH extends ItemRecyclerViewAdapter
                 // the poll itself is answered, so that action stays
                 .setMenuItemVisible(R.id.menu_contextual_comment,
                         !Item.POLLOPT_TYPE.equals(item.getType()))
+                .setMenuItemVisible(R.id.menu_contextual_vote, !item.isVoted())
                 .setOnMenuItemClickListener(menuItem -> {
                     if (menuItem.getItemId() == R.id.menu_contextual_vote) {
-                        vote(item);
+                        vote(item, holder.getAdapterPosition());
                         return true;
                     }
                     if (menuItem.getItemId() == R.id.menu_contextual_comment) {
@@ -270,16 +271,27 @@ public abstract class ItemRecyclerViewAdapter<VH extends ItemRecyclerViewAdapter
                 .show());
     }
 
-    private void vote(final Item item) {
-        mUserServices.voteUp(mContext, item.getId(), new VoteCallback(this));
+    private void vote(final Item item, final int position) {
+        if (item.isVoted() || item.isPendingVoted()) {
+            return;
+        }
+        if (!mUserServices.voteUp(mContext, item.getId(),
+                new VoteCallback(this, position, item))) {
+            AppUtils.showLogin(mContext, mAlertDialogBuilder);
+        }
     }
 
     @Synthetic
-    void onVoted(Boolean successful) {
+    void onVoted(int position, Boolean successful) {
         if (successful == null) {
             Toast.makeText(mContext, R.string.vote_failed, Toast.LENGTH_SHORT).show();
         } else if (successful) {
             Toast.makeText(mContext, R.string.voted, Toast.LENGTH_SHORT).show();
+            if (position < getItemCount()) {
+                // Rebinding surfaces the increment where it is visible,
+                // which is poll option tallies; comment scores stay hidden
+                notifyItemChanged(position);
+            }
         } else {
             AppUtils.showLogin(mContext, mAlertDialogBuilder);
         }
@@ -357,23 +369,33 @@ public abstract class ItemRecyclerViewAdapter<VH extends ItemRecyclerViewAdapter
 
     static class VoteCallback extends UserServices.Callback {
         private final WeakReference<ItemRecyclerViewAdapter> mAdapter;
+        private final int mPosition;
+        private final Item mItem;
 
         @Synthetic
-        VoteCallback(ItemRecyclerViewAdapter adapter) {
+        VoteCallback(ItemRecyclerViewAdapter adapter, int position, Item item) {
             mAdapter = new WeakReference<>(adapter);
+            mPosition = position;
+            mItem = item;
         }
 
         @Override
         public void onDone(boolean successful) {
+            // Score state advances locally only, as the API does not update
+            // instantly; the increment doubles as the session voted marker
+            if (successful) {
+                mItem.incrementScore();
+                mItem.clearPendingVoted();
+            }
             if (mAdapter.get() != null && mAdapter.get().isAttached()) {
-                mAdapter.get().onVoted(successful);
+                mAdapter.get().onVoted(mPosition, successful);
             }
         }
 
         @Override
         public void onError(Throwable throwable) {
             if (mAdapter.get() != null && mAdapter.get().isAttached()) {
-                mAdapter.get().onVoted(null);
+                mAdapter.get().onVoted(mPosition, null);
             }
         }
     }

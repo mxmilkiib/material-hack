@@ -578,6 +578,9 @@ public class StoryRecyclerViewAdapter extends
 
     @Synthetic
     void vote(final Item story, final RecyclerView.ViewHolder holder) {
+        if (story.isVoted() || story.isPendingVoted()) {
+            return;
+        }
         if (!mUserServices.voteUp(mContext, story.getId(),
                 new VoteCallback(this, holder.getAdapterPosition(), story))) {
             AppUtils.showLogin(mContext, mAlertDialogBuilder);
@@ -593,6 +596,8 @@ public class StoryRecyclerViewAdapter extends
             if (position < getItemCount()) {
                 notifyItemChanged(position, VOTED);
             }
+        } else {
+            AppUtils.showLogin(mContext, mAlertDialogBuilder);
         }
     }
 

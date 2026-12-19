@@ -299,7 +299,9 @@ public class FavoriteRecyclerViewAdapter extends ListRecyclerViewAdapter
     }
 
     private void vote(final Favorite item) {
-        mUserServices.voteUp(mContext, item.getId(), new VoteCallback(this));
+        if (!mUserServices.voteUp(mContext, item.getId(), new VoteCallback(this))) {
+            AppUtils.showLogin(mContext, mAlertDialogBuilder);
+        }
     }
 
     @Synthetic

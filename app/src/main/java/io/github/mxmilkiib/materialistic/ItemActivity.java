@@ -366,6 +366,9 @@ public class ItemActivity extends InjectableActivity implements ItemFragment.Ite
         mSessionManager.view(story.getId());
         mVoteButton.setVisibility(View.VISIBLE);
         mVoteButton.setOnClickListener(v -> vote(story));
+        if (story instanceof Item && ((Item) story).isVoted()) {
+            tintVoteButton();
+        }
         final TextView titleTextView = findViewById(android.R.id.text2);
         if (story.isStoryType()) {
             titleTextView.setText(story.getDisplayedTitle());
@@ -448,7 +451,14 @@ public class ItemActivity extends InjectableActivity implements ItemFragment.Ite
     }
 
     private void vote(final WebItem story) {
-        mUserServices.voteUp(ItemActivity.this, story.getId(), new VoteCallback(this));
+        if (story instanceof Item &&
+                (((Item) story).isVoted() || ((Item) story).isPendingVoted())) {
+            return;
+        }
+        if (!mUserServices.voteUp(ItemActivity.this, story.getId(),
+                new VoteCallback(this, story))) {
+            AppUtils.showLogin(this, mAlertDialogBuilder);
+        }
     }
 
     @Synthetic
@@ -456,12 +466,16 @@ public class ItemActivity extends InjectableActivity implements ItemFragment.Ite
         if (successful == null) {
             Toast.makeText(this, R.string.vote_failed, Toast.LENGTH_SHORT).show();
         } else if (successful) {
-            Drawable drawable = DrawableCompat.wrap(mVoteButton.getDrawable());
-            DrawableCompat.setTint(drawable, ContextCompat.getColor(this, R.color.greenA700));
+            tintVoteButton();
             Toast.makeText(this, R.string.voted, Toast.LENGTH_SHORT).show();
         } else {
             AppUtils.showLogin(this, mAlertDialogBuilder);
         }
+    }
+
+    private void tintVoteButton() {
+        Drawable drawable = DrawableCompat.wrap(mVoteButton.getDrawable());
+        DrawableCompat.setTint(drawable, ContextCompat.getColor(this, R.color.greenA700));
     }
 
     private void onPreferenceChanged(int key, boolean contextChanged) {
@@ -498,14 +512,22 @@ public class ItemActivity extends InjectableActivity implements ItemFragment.Ite
 
     static class VoteCallback extends UserServices.Callback {
         private final WeakReference<ItemActivity> mItemActivity;
+        private final WebItem mStory;
 
         @Synthetic
-        VoteCallback(ItemActivity itemActivity) {
+        VoteCallback(ItemActivity itemActivity, WebItem story) {
             mItemActivity = new WeakReference<>(itemActivity);
+            mStory = story;
         }
 
         @Override
         public void onDone(boolean successful) {
+            // Score state advances locally only, as the API does not update
+            // instantly; the increment doubles as the session voted marker
+            if (successful && mStory instanceof Item) {
+                ((Item) mStory).incrementScore();
+                ((Item) mStory).clearPendingVoted();
+            }
             if (mItemActivity.get() != null && !mItemActivity.get().isActivityDestroyed()) {
                 mItemActivity.get().onVoted(successful);
             }
