@@ -230,6 +230,10 @@
         <item quantity="one">%1$s Comment</item>
         <item quantity="other">%1$s Comments</item>
     </plurals>
+    <plurals name="votes_count">
+        <item quantity="one">%1$s vote</item>
+        <item quantity="other">%1$s votes</item>
+    </plurals>
     <string name="article">Article</string>
     <string name="reset_settings">Reset all settings</string>
     <string name="reset_settings_confirm">Reset all your preferences to app defaults?</string>

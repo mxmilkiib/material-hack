@@ -35,7 +35,8 @@ public interface WebItem extends Parcelable {
             JOB_TYPE,
             STORY_TYPE,
             COMMENT_TYPE,
-            POLL_TYPE
+            POLL_TYPE,
+            POLLOPT_TYPE
     })
     /*
       Item types
@@ -45,6 +46,7 @@ public interface WebItem extends Parcelable {
     String STORY_TYPE = "story";
     String COMMENT_TYPE = "comment";
     String POLL_TYPE = "poll";
+    String POLLOPT_TYPE = "pollopt";
 
     /**
      * Gets formatted title to display

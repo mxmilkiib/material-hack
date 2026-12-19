@@ -167,6 +167,17 @@ public abstract class ItemRecyclerViewAdapter<VH extends ItemRecyclerViewAdapter
         bindActions(holder, item);
     }
 
+    // Poll options carry their vote tally as score, unlike comments; the
+    // tally belongs on the metadata line next to author and time
+    protected void appendPollVotes(TextView textView, Item item) {
+        if (!Item.POLLOPT_TYPE.equals(item.getType())) {
+            return;
+        }
+        int score = item.getScore();
+        textView.append(" - " + mContext.getResources()
+                .getQuantityString(R.plurals.votes_count, score, score));
+    }
+
     protected void clear(VH holder) {
         holder.mCommentButton.setVisibility(View.GONE);
         holder.mPostedTextView.setOnClickListener(null);
@@ -231,6 +242,10 @@ public abstract class ItemRecyclerViewAdapter<VH extends ItemRecyclerViewAdapter
         holder.mMoreButton.setOnClickListener(v ->
             mPopupMenu.create(mContext, holder.mMoreButton, Gravity.NO_GRAVITY)
                 .inflate(R.menu.menu_contextual_comment)
+                // Poll options cannot be replied to; voting on one is how
+                // the poll itself is answered, so that action stays
+                .setMenuItemVisible(R.id.menu_contextual_comment,
+                        !Item.POLLOPT_TYPE.equals(item.getType()))
                 .setOnMenuItemClickListener(menuItem -> {
                     if (menuItem.getItemId() == R.id.menu_contextual_vote) {
                         vote(item);

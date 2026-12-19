@@ -276,6 +276,11 @@ public class SyncDelegate {
                 sync(String.valueOf(id));
             }
         }
+        if (mJob.commentsEnabled && item.getParts() != null) {
+            for (long id : item.getParts()) {
+                sync(String.valueOf(id));
+            }
+        }
     }
 
     private void defer(String itemId) {
@@ -442,12 +447,22 @@ public class SyncDelegate {
                                 boolean readabilityEnabled, boolean articleEnabled) {
             self = item != null;
             title = item != null ? item.getTitle() : null;
-            if (kidsEnabled && item != null && item.getKids() != null) {
-                totalKids = item.getKids().length;
+            if (kidsEnabled && item != null &&
+                    (item.getKids() != null || item.getParts() != null)) {
                 kids = new HashSet<>();
-                for (long kid : item.getKids()) {
-                    kids.add(String.valueOf(kid));
+                if (item.getKids() != null) {
+                    for (long kid : item.getKids()) {
+                        kids.add(String.valueOf(kid));
+                    }
                 }
+                // Poll options hydrate through the same item pipeline, so
+                // they count toward completion alongside the comments
+                if (item.getParts() != null) {
+                    for (long part : item.getParts()) {
+                        kids.add(String.valueOf(part));
+                    }
+                }
+                totalKids = kids.size();
             } else {
                 totalKids = 0;
             }

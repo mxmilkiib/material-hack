@@ -280,6 +280,7 @@ public class SinglePageItemRecyclerViewAdapter
         holder.mPostedTextView.setText(item.getDisplayedTime(mContext));
         holder.mPostedTextView.append(item.getDisplayedAuthor(mContext, true,
                 getThreadColor(getItemViewType(holder.getAdapterPosition()))));
+        appendPollVotes(holder.mPostedTextView, item);
         bindKids(holder, item);
     }
 

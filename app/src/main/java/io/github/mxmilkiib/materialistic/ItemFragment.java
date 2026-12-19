@@ -244,7 +244,9 @@ public class ItemFragment extends LazyLoadFragment implements Scrollable, Naviga
     }
 
     private void bindKidData() {
-        if (mItem == null || mItem.getKidCount() == 0) {
+        // Polls with no comments still have their options to show, so the
+        // merged thread length decides emptiness rather than the comment count
+        if (mItem == null || mItem.getKidItems().length == 0) {
             mEmptyView.setVisibility(View.VISIBLE);
             return;
         }

@@ -147,6 +147,7 @@ class HackerNewsItem implements Item {
         pendingVoted = source.readInt() == 1;
         next = source.readLong();
         previous = source.readLong();
+        parts = source.createLongArray();
     }
 
     @Override
@@ -155,6 +156,9 @@ class HackerNewsItem implements Item {
         time = info.getTime();
         by = info.getBy();
         kids = info.getKids();
+        // Poll options have no interface accessor; every real response item
+        // is a HackerNewsItem, so the field is reachable within the class
+        parts = info instanceof HackerNewsItem ? ((HackerNewsItem) info).parts : null;
         url = info.getRawUrl();
         text = info.getText();
         displayedText = info.getDisplayedText(); // pre-load, but not part of Parcelable
@@ -184,6 +188,13 @@ class HackerNewsItem implements Item {
     @Override
     public long[] getKids() {
         return kids;
+    }
+
+    // Raw poll option ids, kept out of the Item interface deliberately:
+    // merging them into getKids would double on repeated populate, and the
+    // display layer already reaches them through getKidItems
+    long[] getParts() {
+        return parts;
     }
 
     @Override
@@ -229,6 +240,7 @@ class HackerNewsItem implements Item {
         dest.writeInt(pendingVoted ? 1 : 0);
         dest.writeLong(next);
         dest.writeLong(previous);
+        dest.writeLongArray(parts);
     }
 
     @Override
@@ -253,7 +265,7 @@ class HackerNewsItem implements Item {
                 return text;
             case JOB_TYPE:
             case STORY_TYPE:
-            case POLL_TYPE: // TODO poll need to display options
+            case POLL_TYPE:
             default:
                 return title;
         }
@@ -377,20 +389,32 @@ class HackerNewsItem implements Item {
 
     @Override
     public HackerNewsItem[] getKidItems() {
-        if (kids == null || kids.length == 0) {
+        // Poll options precede comments in display order on the web, and they
+        // are terminal nodes that hydrate through the same pipeline, so they
+        // merge into the thread ahead of the comment kids
+        int partCount = parts != null ? parts.length : 0;
+        int kidCount = kids != null ? kids.length : 0;
+        if (partCount + kidCount == 0) {
             return new HackerNewsItem[0];
         }
 
         if (kidItems == null) {
-            kidItems = new HackerNewsItem[kids.length];
-            for (int i = 0; i < kids.length; i++) {
-                HackerNewsItem item = new HackerNewsItem(kids[i], level + 1);
+            long[] ids = new long[partCount + kidCount];
+            if (partCount > 0) {
+                System.arraycopy(parts, 0, ids, 0, partCount);
+            }
+            if (kidCount > 0) {
+                System.arraycopy(kids, 0, ids, partCount, kidCount);
+            }
+            kidItems = new HackerNewsItem[ids.length];
+            for (int i = 0; i < ids.length; i++) {
+                HackerNewsItem item = new HackerNewsItem(ids[i], level + 1);
                 item.rank = i + 1;
                 if (i > 0) {
-                    item.previous = kids[i - 1];
+                    item.previous = ids[i - 1];
                 }
-                if (i < kids.length - 1) {
-                    item.next = kids[i + 1];
+                if (i < ids.length - 1) {
+                    item.next = ids[i + 1];
                 }
                 kidItems[i] = item;
             }
