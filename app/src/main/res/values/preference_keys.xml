@@ -19,6 +19,7 @@
 <resources>
     <string translatable="false" name="pref_ad_block">pref_ad_block</string>
     <string translatable="false" name="pref_app_icon">pref_app_icon</string>
+    <string translatable="false" name="pref_auto_reject_cookies">pref_auto_reject_cookies</string>
     <string translatable="false" name="pref_auto_viewed">pref_auto_viewed</string>
     <string translatable="false" name="pref_category">pref_category</string>
     <string translatable="false" name="pref_color_code">pref_color_code</string>

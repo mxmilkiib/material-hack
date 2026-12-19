@@ -171,6 +171,8 @@
     <string name="pref_volume_summary">Scroll up/down with volume keys</string>
     <string name="pref_ad_block_title">Block ads</string>
     <string name="pref_ad_block_summary">Enable simple ad blocker for internal browser</string>
+    <string name="pref_auto_reject_cookies_title">Reject cookie banners</string>
+    <string name="pref_auto_reject_cookies_summary">Automatically refuse consent popups in the internal browser where possible</string>
     <string name="pref_compact_title_size_desc">Story headline font size in compact mode</string>
     <string name="pref_compact_subtitle_size_desc">Story source and time font size in compact mode</string>
     <string name="pref_list_item_view_title">Show as cards</string>

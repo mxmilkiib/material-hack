@@ -202,6 +202,14 @@
 
         <androidx.preference.SwitchPreferenceCompat
             app:iconSpaceReserved="false"
+            android:dependency="@string/pref_external"
+            android:key="@string/pref_auto_reject_cookies"
+            android:title="@string/pref_auto_reject_cookies_title"
+            android:summary="@string/pref_auto_reject_cookies_summary"
+            android:defaultValue="true" />
+
+        <androidx.preference.SwitchPreferenceCompat
+            app:iconSpaceReserved="false"
             android:key="@string/pref_custom_tab"
             android:title="@string/pref_custom_tab_title"
             android:summary="@string/pref_custom_tab_summary"

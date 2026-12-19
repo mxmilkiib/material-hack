@@ -47,8 +47,11 @@ import android.widget.ProgressBar;
 import android.widget.Toast;
 import android.widget.ViewSwitcher;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.RandomAccessFile;
 import java.lang.ref.WeakReference;
 import java.util.concurrent.ExecutorService;
@@ -91,6 +94,7 @@ public class WebFragment extends LazyLoadFragment
     private static final String PDF_LOADER_ORIGIN = "https://appassets.androidplatform.net";
     public static final String PDF_LOADER_URL = PDF_LOADER_ORIGIN + "/assets/pdf/index.html";
     private static final String PDF_MIME_TYPE = "application/pdf";
+    private static final String COOKIE_REJECT_ASSET = "cookie-reject.js";
     private static final String TAG = WebFragment.class.getSimpleName();
     @Synthetic WebView mWebView;
     @Synthetic boolean mExternalRequired = false;
@@ -111,6 +115,7 @@ public class WebFragment extends LazyLoadFragment
     private WebViewAssetLoader mAssetLoader;
     private PdfBridge mPdfBridge;
     private WebMessagePort mPdfPort;
+    private String mCookieRejectScript;
     protected String mContent;
     private AppUtils.SystemUiHelper mSystemUiHelper;
     private View mFragmentView;
@@ -358,6 +363,29 @@ public class WebFragment extends LazyLoadFragment
                 Uri.parse(PDF_LOADER_ORIGIN));
     }
 
+    private void injectCookieRejection(android.webkit.WebView view) {
+        String script = mCookieRejectScript;
+        if (script == null) {
+            return;
+        }
+        view.evaluateJavascript(script, null);
+    }
+
+    private void loadCookieRejectScript() {
+        try (InputStream stream = getActivity().getAssets().open(COOKIE_REJECT_ASSET);
+             BufferedReader reader = new BufferedReader(new InputStreamReader(stream))) {
+            StringBuilder builder = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                builder.append(line).append('\n');
+            }
+            mCookieRejectScript = builder.toString();
+        } catch (IOException e) {
+            // Rejection is best-effort; without its script it simply never runs
+            mCookieRejectScript = "";
+        }
+    }
+
     @Synthetic
     void loadContent() {
         if (getActivity() == null) return;
@@ -442,6 +470,7 @@ public class WebFragment extends LazyLoadFragment
     private void setUpWebView(View view) {
         mProgressBar = (ProgressBar) view.findViewById(R.id.progress);
         mWebView.setBackgroundColor(Color.TRANSPARENT);
+        loadCookieRejectScript();
         mAssetLoader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(getActivity()))
                 .build();
@@ -469,6 +498,13 @@ public class WebFragment extends LazyLoadFragment
                 super.onPageFinished(view, url);
                 if (mIsPdf && mPdfBridge != null && TextUtils.equals(url, PDF_LOADER_URL)) {
                     injectPdfPort();
+                }
+                // Restricting to remote pages keeps the script out of the
+                // pdf loader, readability output and other local content
+                if (!mIsPdf && url != null && url.startsWith("http") &&
+                        getActivity() != null &&
+                        Preferences.autoRejectCookiesEnabled(getActivity())) {
+                    injectCookieRejection(view);
                 }
                 if (getActivity() != null) {
                     getActivity().invalidateOptionsMenu();
